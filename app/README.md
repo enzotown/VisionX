@@ -1,6 +1,6 @@
-# Afterglow, the app
+# ZeroXR, the app
 
-Afterglow for iOS: Swift, SwiftUI for the shell, Metal for the picture and ARKit for tracking and the
+ZeroXR for iOS (the upstream source tree and Xcode target retain the historical Afterglow name for now): Swift, SwiftUI for the shell, Metal for the picture and ARKit for tracking and the
 camera. It began as a port of an earlier Unity app, which is why these notes compare with it; that
 app is no longer in the tree, only in git history.
 
