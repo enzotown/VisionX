@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.svg" alt="Afterglow: a neon sun over a grid" width="100%">
+  <img src="docs/images/banner.svg" alt="ZeroXR: a neon spatial world" width="100%">
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/viewer-print%20it-b028d8" alt="Printable viewer">
 </p>
 
-<h3 align="center">Phone VR, done properly, for the iPhone 18 Pro Max.</h3>
+<h3 align="center">ZeroXR — a phone-powered XR platform.</h3>
 
 <p align="center">
   Your photos and videos in 3D. Panoramas and 360 photos all around you. A WebXR browser your
@@ -17,7 +17,7 @@
   print, free and open source.
 </p>
 
-**Afterglow** is a native Swift, Metal and ARKit app for Cardboard-style viewers that goes well
+**ZeroXR** is a native Swift, Metal and ARKit XR platform for Cardboard-style viewers that goes well
 past what Cardboard ever did: **6DoF head tracking** from ARKit, **camera passthrough**, **hand
 tracking** on the Neural Engine (pinch, grab, point, two hands), a **WebXR browser** that gives
 pages your hands, **spatial photos and videos**, **panoramas** and **360 photos as the
@@ -25,7 +25,7 @@ surroundings**, twenty-four bundled photospheres, a visionOS-style interface of 
 with a launcher, a dock and a phone view, and twelve games with lit 3D graphics. It is built and
 tested on the **iPhone 18 Pro Max** with its own printed viewer.
 
-**Get it**: [Afterglow XR on the App Store](https://apps.apple.com/us/app/afterglow-xr/id6832358037), or build it yourself below.
+**Build it**: follow the instructions below to build the current iOS app. The public app identity is being rebranded to ZeroXR; the repository remains VisionX.
 
 ## Gallery
 
@@ -113,7 +113,7 @@ Song tempo data for the rhythm game is provided by [audiometa.io](https://audiom
 
 ## License
 
-Afterglow is split across three licenses, by what each part is.
+ZeroXR is based on the existing project and its components remain split across three licenses, by what each part is.
 
 - **The app** (`app/`, `Tools/`, `docs/`) is GNU AGPL-3.0-or-later, see [LICENSE](LICENSE). It began
   as a fork of brenpoly's CardboardXR, but the Unity code is gone and the native Swift app is a
