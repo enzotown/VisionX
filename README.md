@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/blaineam/Afterglow/actions/workflows/ci.yml"><img src="https://github.com/blaineam/Afterglow/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/enzotown/VisionX/actions/workflows/ci.yml"><img src="https://github.com/enzotown/VisionX/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/iPhone-18%20Pro%20Max-ff3fa4" alt="iPhone 18 Pro Max">
   <img src="https://img.shields.io/badge/licence-AGPL--3.0--or--later-2de2e6" alt="AGPL-3.0-or-later">
   <img src="https://img.shields.io/badge/viewer-print%20it-b028d8" alt="Printable viewer">
