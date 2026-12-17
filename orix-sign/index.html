@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b12"><title>Orix Sign</title>
+<style>
+:root{color-scheme:dark;--bg:#090b12;--panel:#111521;--panel2:#171d2b;--line:#252d40;--muted:#8e9ab1;--text:#f4f6fb;--violet:#9b7bff;--cyan:#62e4d1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#29204b 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input{font:inherit}.shell{max-width:1050px;margin:auto;padding:22px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0 30px}.brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:750;letter-spacing:-.6px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#b49aff,#6650db);display:grid;place-items:center;box-shadow:0 8px 30px #7b5cff44}.logo svg{width:23px}.pill{border:1px solid #3c355d;color:#c9bcff;background:#211b37;padding:6px 10px;border-radius:99px;font-size:12px}
+.hero{padding:20px 0 28px}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:1.7px;font-weight:700;text-transform:uppercase}.hero h1{font-size:clamp(34px,7vw,56px);line-height:1.04;letter-spacing:-2px;margin:10px 0}.hero p{color:var(--muted);max-width:590px;margin:12px 0 0;font-size:16px}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.card{background:linear-gradient(180deg,#151b29,#101521);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 14px 40px #0002}.card h2{font-size:17px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 17px}.drop{border:1px dashed #515077;background:#111526;border-radius:15px;padding:24px 16px;text-align:center;transition:.2s}.drop.drag{border-color:var(--violet);background:#211c39}.upload-icon{width:42px;height:42px;border-radius:14px;margin:0 auto 10px;display:grid;place-items:center;background:#282142;color:#c8baff;font-size:21px}.drop strong{display:block}.drop small{display:block;color:var(--muted);margin:5px 0 14px}.btn{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(120deg,#a48aff,#7459e9);color:white;font-weight:700;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.filelist{display:grid;gap:8px;margin-top:12px}.file{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;font-size:13px}.file span:last-child{color:var(--cyan);font-size:11px}.steps{display:grid;gap:13px;margin-top:10px}.step{display:flex;gap:11px;align-items:flex-start}.num{flex:none;width:27px;height:27px;border-radius:9px;background:#282142;color:#c7baff;display:grid;place-items:center;font-size:12px;font-weight:700}.step b{font-size:13px}.step p{margin:2px 0 0;color:var(--muted);font-size:12px}.notice{margin-top:15px;padding:12px 13px;border-radius:12px;background:#252013;border:1px solid #544425;color:#e8d5a6;font-size:12px}
+.section{margin-top:27px}.sectionhead{display:flex;align-items:end;justify-content:space-between;margin:0 2px 12px}.sectionhead h2{font-size:20px;margin:0}.sectionhead span{color:var(--muted);font-size:12px}.app{display:flex;align-items:center;gap:14px}.appicon{width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,#4de2d0,#3974db);display:grid;place-items:center;color:#07121a;font-weight:900;font-size:22px}.appinfo{flex:1}.appinfo b{display:block}.appinfo small{color:var(--muted)}.tag{font-size:11px;color:#9be9dd;background:#15312f;border:1px solid #24514b;padding:5px 8px;border-radius:99px}
+.footer{color:#68748a;font-size:12px;text-align:center;margin-top:30px}.hidden{display:none!important}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.shell{padding:14px 14px 40px}.hero{padding-top:8px}.card{padding:17px}.top{padding-bottom:20px}}
+</style>
+</head>
+<body><main class="shell">
+<header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></div>ORIX SIGN</div><span class="pill">iOS signing workspace</span></header>
+<section class="hero"><div class="eyebrow">Your apps. Your certificates.</div><h1>Sign apps.<br><span style="color:#b7a5ff">Your way.</span></h1><p>A clean workspace for preparing iOS app packages and managing your signing files. Your selected files stay in this browser preview.</p></section>
+<div class="grid">
+<section class="card"><h2>App package</h2><p class="sub">Choose an IPA file from your iPhone or Files app.</p>
+<div class="drop" id="ipaDrop"><div class="upload-icon">↑</div><strong>Drop your IPA here</strong><small>or choose a file from this device</small><button class="btn" id="ipaChoose">Choose IPA</button><input id="ipaInput" type="file" accept=".ipa,application/octet-stream" class="hidden"></div><div id="ipaList" class="filelist"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px"><span style="font-size:13px;color:var(--muted)">Signing status</span><span class="pill" id="status">Waiting for IPA</span></div>
+<button class="btn" id="signBtn" disabled style="width:100%;margin-top:13px">Signing service not connected</button>
+</section>
+<section class="card"><h2>Signing identity</h2><p class="sub">Import the files associated with your own Apple signing identity.</p>
+<div class="drop" id="certDrop"><div class="upload-icon">◇</div><strong>Certificate & profile</strong><small>Choose a .p12 / .pfx and .mobileprovision file</small><button class="btn" id="certChoose">Choose files</button><input id="certInput" type="file" accept=".p12,.pfx,.mobileprovision" multiple class="hidden"></div><div id="certList" class="filelist"></div>
+<div class="notice">Private signing files are sensitive. This preview does not upload them or send them to a server. Never share your certificate password.</div>
+</section></div>
+<section class="section"><div class="sectionhead"><h2>Recommended Apps</h2><span>Curated for Orix Sign</span></div>
+<div class="card"><div class="app"><div class="appicon">Z</div><div class="appinfo"><b>ZeroXR</b><small>Phone-powered XR platform · iOS</small></div><span class="tag">Featured</span></div><p class="sub" style="margin:13px 0 0">Your spatial browser, 3D media and viewer experience. App installation requires a valid signed build.</p></div></section>
+<section class="section"><div class="sectionhead"><h2>How it works</h2><span>Signing basics</span></div><div class="card steps">
+<div class="step"><span class="num">1</span><div><b>Select an IPA</b><p>Choose the app package you want to prepare.</p></div></div>
+<div class="step"><span class="num">2</span><div><b>Add your signing identity</b><p>Use a certificate and provisioning profile you are authorized to use.</p></div></div>
+<div class="step"><span class="num">3</span><div><b>Connect a signing engine</b><p>A secure server-side or local signing engine must perform Apple's code-signing process.</p></div></div>
+</div></section>
+<p class="footer">ORIX SIGN · Preview build · No certificate is generated or signing performed by this page.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function showFiles(input,list,kind){const files=[...input.files];list.innerHTML='';files.forEach(f=>{const row=document.createElement('div');row.className='file';const name=document.createElement('span');name.textContent=f.name;const size=document.createElement('span');size.textContent=(f.size/1024/1024).toFixed(2)+' MB';row.append(name,size);list.append(row)});return files}
+$('ipaChoose').onclick=()=>$('ipaInput').click();
+$('certChoose').onclick=()=>$('certInput').click();
+$('ipaInput').onchange=()=>{const f=showFiles($('ipaInput'),$('ipaList'));const ok=f.length===1&&f[0].name.toLowerCase().endsWith('.ipa');$('status').textContent=ok?'IPA selected':'Invalid file';$('signBtn').disabled=true;$('signBtn').textContent='Signing service not connected';};
+$('certInput').onchange=()=>showFiles($('certInput'),$('certList'));
+function setupDrop(zone,input){zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag')});zone.addEventListener('dragleave',()=>zone.classList.remove('drag'));zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('drag');if(e.dataTransfer.files.length){input.files=e.dataTransfer.files;input.dispatchEvent(new Event('change'))}})}
+setupDrop($('ipaDrop'),$('ipaInput'));setupDrop($('certDrop'),$('certInput'));
+</script></body></html>
