@@ -1,20 +1,28 @@
 import SwiftUI
 
-/// The stereo view with one thing over it: a cog in the top-right corner, outside what the lenses
-/// show, with the three settings that matter outside the viewer as checked items in its dropdown
-/// (owner, 2026-11-08: instead of a strip hidden behind a two-finger tap). The rest of the
-/// settings live in the Settings window inside the viewer.
+/// The first-run welcome is shown once, then the existing stereo experience opens normally.
 struct ContentView: View {
     @StateObject private var settings = Settings.shared
     @StateObject private var model = StereoModel()
+    @AppStorage("zeroxr.hasCompletedWelcome") private var hasCompletedWelcome = false
 
     var body: some View {
-        // An overlay, so its size never changes the Metal view's: as a sibling in a stack the old
-        // strip stretched the view past the screen and SwiftUI animated the drawable's width.
+        // Keep the Metal view's size unchanged; the welcome is a full-screen overlay.
         MetalView(model: model)
             .ignoresSafeArea()
             .contentShape(Rectangle())
             .overlay(alignment: .topTrailing) { cog }
+            .overlay {
+                if !hasCompletedWelcome {
+                    WelcomeScreen {
+                        withAnimation(.easeInOut(duration: 0.35)) {
+                            hasCompletedWelcome = true
+                        }
+                    }
+                    .transition(.opacity)
+                    .zIndex(1)
+                }
+            }
             .background(Color.black)
     }
 
@@ -34,6 +42,53 @@ struct ContentView: View {
         .accessibilityLabel("Settings")
         .padding(.top, 4)
         .padding(.trailing, 4)
+    }
+}
+
+private struct WelcomeScreen: View {
+    let onGetStarted: () -> Void
+
+    var body: some View {
+        ZStack {
+            LinearGradient(
+                colors: [Color(red: 0.035, green: 0.045, blue: 0.085), .black],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
+
+            VStack(spacing: 18) {
+                Text("Hello.")
+                    .font(.system(size: 76, weight: .semibold, design: .default))
+                    .tracking(-3.5)
+                    .foregroundStyle(.white)
+                    .accessibilityAddTraits(.isHeader)
+
+                Text("Welcome to ZeroXR")
+                    .font(.system(size: 23, weight: .medium, design: .default))
+                    .foregroundStyle(.white.opacity(0.82))
+
+                Text("Powered by ZeroOS")
+                    .font(.system(size: 15, weight: .regular, design: .default))
+                    .foregroundStyle(.white.opacity(0.48))
+                    .padding(.top, 2)
+
+                Button(action: onGetStarted) {
+                    Text("Get Started")
+                        .font(.system(size: 17, weight: .semibold, design: .default))
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 34)
+                        .padding(.vertical, 14)
+                        .background(.white, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 22)
+                .accessibilityHint("Opens the ZeroXR experience")
+            }
+            .multilineTextAlignment(.center)
+            .padding(32)
+        }
+        .preferredColorScheme(.dark)
     }
 }
 
