@@ -16,7 +16,7 @@ final class ScenePanel {
         var style: Style = .key
         var value: String? = nil     // a row's value, on the right
         var accent: Bool = false     // stands out: the current choice, the primary action
-        var light: Int = 0           // a window's traffic light: 1 red (close), 2 yellow (minimize), 3 green (size)
+        var light: Int = 0           // optional neutral circular control treatment
     }
 
     var pane = BrowserWindow()
@@ -259,11 +259,11 @@ struct ButtonBody: View {
                 }.padding(.horizontal, 24))
         case .round where button.light > 0:
             let d = min(rect.width, h)
-            let color: Color = button.light == 1 ? Color(red: 1, green: 0.37, blue: 0.34) : button.light == 2 ? Color(red: 1, green: 0.75, blue: 0.18) : Color(red: 0.3, green: 0.8, blue: 0.35)
-            Circle().fill(color)
-                .overlay(Circle().strokeBorder(Color.white.opacity(hovered ? 0.9 : 0.25), lineWidth: hovered ? 5 : 2))
-                .overlay(icon(size: d * 0.42).opacity(hovered ? 1 : 0.55))
-                .shadow(color: hovered ? color.opacity(0.8) : .clear, radius: 20)
+            Circle()
+                .fill(LinearGradient(colors: [Color(red: 0.22, green: 0.25, blue: 0.43), Color(red: 0.09, green: 0.11, blue: 0.22)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .overlay(Circle().strokeBorder(Color.white.opacity(hovered ? 0.72 : 0.18), lineWidth: hovered ? 4 : 2))
+                .overlay(icon(size: d * 0.42).foregroundStyle(.white).opacity(hovered ? 1 : 0.82))
+                .shadow(color: hovered ? PanelStyle.accent.opacity(0.55) : .clear, radius: 18)
                 .frame(width: d, height: d)
         case .round:
             PanelStyle.control(hovered: hovered, radius: min(rect.width, h) / 2, accent: button.accent)
