@@ -61,10 +61,10 @@ final class AppWindow {
 
     func layoutBar() {
         var b: [ScenePanel.Button] = []
-        // Traffic lights at the top left (close, minimize, size), the name as a grab handle, move.
-        b.append(.init(id: "close", rect: CGRect(x: 0.02, y: 0.08, width: 0.08, height: 0.84), label: String(localized: "Close"), icon: "xmark", style: .round, light: 1))
-        b.append(.init(id: "minimize", rect: CGRect(x: 0.105, y: 0.08, width: 0.08, height: 0.84), label: String(localized: "Minimize"), icon: "minus", style: .round, light: 2))
-        b.append(.init(id: "larger", rect: CGRect(x: 0.19, y: 0.08, width: 0.08, height: 0.84), label: String(localized: "Size"), icon: "arrow.up.left.and.arrow.down.right", style: .round, light: 3))
+        // Neutral spatial controls: no macOS red/yellow/green traffic-light styling.
+        b.append(.init(id: "close", rect: CGRect(x: 0.02, y: 0.08, width: 0.08, height: 0.84), label: String(localized: "Close"), icon: "xmark", style: .round))
+        b.append(.init(id: "minimize", rect: CGRect(x: 0.105, y: 0.08, width: 0.08, height: 0.84), label: String(localized: "Minimize"), icon: "chevron.down", style: .round))
+        b.append(.init(id: "larger", rect: CGRect(x: 0.19, y: 0.08, width: 0.08, height: 0.84), label: String(localized: "Resize"), icon: "arrow.up.left.and.arrow.down.right", style: .round))
         b.append(.init(id: "title", rect: CGRect(x: 0.29, y: 0.05, width: 0.58, height: 0.9), label: kind.title, wide: true, icon: "line.3.horizontal", style: .pill, accent: moving))
         b.append(.init(id: "move", rect: CGRect(x: 0.89, y: 0.05, width: 0.095, height: 0.9), label: String(localized: "Move"), icon: moving ? "mappin.and.ellipse" : "arrow.up.and.down.and.arrow.left.and.right", style: .round, accent: moving))
         titleBar.set(buttons: b, version: "bar|\(kind.rawValue)|\(moving)|\(sizeIndex)")
@@ -340,6 +340,6 @@ final class HomeMenu {
     }
 
     func render() {
-        panel.render(ButtonsView(size: CGSize(width: 1600, height: 900), buttons: panel.buttons, hovered: panel.hovered, title: "Library", titleHighlight: false, subtitle: "Your apps and experiences", questStyle: true))
+        panel.render(ButtonsView(size: CGSize(width: 1600, height: 900), buttons: panel.buttons, hovered: panel.hovered, title: "Hello. Welcome to ZeroXR", titleHighlight: true, subtitle: "Explore. Play. Create.  •  Powered by ZeroOS"))
     }
 }
