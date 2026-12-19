@@ -86,24 +86,24 @@ final class ScenePanel {
 /// is under about 1.5 degrees tall at its usual distance (the first phone round, 2026-11-07,
 /// found the earlier sizes unreadable), so each panel shows few things, large.
 enum PanelStyle {
-    static let background = Color(red: 0.08, green: 0.05, blue: 0.16).opacity(0.78)
-    static let glassTop = Color(red: 0.16, green: 0.12, blue: 0.30).opacity(0.80)
-    static let glassBottom = Color(red: 0.05, green: 0.03, blue: 0.12).opacity(0.88)
-    static let rim = Color.white.opacity(0.22)
-    static let key = Color.white.opacity(0.10)
-    static let keyHover = Color(red: 1.0, green: 0.25, blue: 0.75).opacity(0.85)
+    static let background = Color(red: 0.025, green: 0.035, blue: 0.075).opacity(0.94)
+    static let glassTop = Color(red: 0.105, green: 0.12, blue: 0.22).opacity(0.94)
+    static let glassBottom = Color(red: 0.035, green: 0.045, blue: 0.095).opacity(0.97)
+    static let rim = Color.white.opacity(0.16)
+    static let key = Color.white.opacity(0.075)
+    static let keyHover = Color(red: 0.38, green: 0.43, blue: 1.0).opacity(0.72)
     static let text = Color.white
-    static let dim = Color.white.opacity(0.62)
-    static let accent = Color(red: 0.2, green: 0.9, blue: 1.0)
-    static let pink = Color(red: 1.0, green: 0.3, blue: 0.75)
+    static let dim = Color.white.opacity(0.58)
+    static let accent = Color(red: 0.43, green: 0.57, blue: 1.0)
+    static let pink = Color(red: 0.52, green: 0.36, blue: 1.0)
     static let font: Font.Design = .rounded
 
     /// The panel's own backdrop.
     static func glass(radius: CGFloat = 56) -> some View {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(LinearGradient(colors: [glassTop, glassBottom], startPoint: .top, endPoint: .bottom))
+            .fill(LinearGradient(colors: [glassTop, glassBottom], startPoint: .topLeading, endPoint: .bottomTrailing))
             .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .strokeBorder(LinearGradient(colors: [Color.white.opacity(0.35), Color.white.opacity(0.08)], startPoint: .top, endPoint: .bottom), lineWidth: 3))
+                .strokeBorder(LinearGradient(colors: [Color(red: 0.48, green: 0.55, blue: 1).opacity(0.42), Color.white.opacity(0.07)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 2))
     }
 
     /// A control's fill and ring: raised glass, lit pink when hovered.
@@ -144,7 +144,13 @@ struct ButtonsView: View {
                     .overlay(RoundedRectangle(cornerRadius: 38, style: .continuous)
                         .strokeBorder(Color.black.opacity(0.08), lineWidth: 2))
                     .shadow(color: .black.opacity(0.12), radius: 24, y: 10)
-            } else if !transparent { PanelStyle.glass() }
+            } else if !transparent {
+                ZStack {
+                    PanelStyle.glass(radius: 46)
+                    LinearGradient(colors: [Color(red: 0.24, green: 0.28, blue: 0.62).opacity(0.14), .clear, Color(red: 0.16, green: 0.30, blue: 0.58).opacity(0.10)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                        .clipShape(RoundedRectangle(cornerRadius: 46, style: .continuous))
+                }
+            }
             if let title {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
@@ -193,15 +199,15 @@ struct ButtonBody: View {
 
     private var tileColor: Color {
         switch button.id {
-        case "app:games": return Color(red: 0.98, green: 0.48, blue: 0.12)
-        case "app:browser": return Color(red: 0.27, green: 0.55, blue: 0.91)
-        case "app:media": return Color(red: 0.82, green: 0.34, blue: 0.78)
-        case "app:files": return Color(red: 0.30, green: 0.66, blue: 0.83)
-        case "app:places": return Color(red: 0.18, green: 0.62, blue: 0.47)
-        case "app:music": return Color(red: 0.15, green: 0.64, blue: 0.39)
-        case "app:settings": return Color(red: 0.38, green: 0.42, blue: 0.51)
-        case "lock": return Color(red: 0.94, green: 0.55, blue: 0.12)
-        default: return Color(red: 0.32, green: 0.48, blue: 0.78)
+        case "app:games": return Color(red: 0.30, green: 0.24, blue: 0.58)
+        case "app:browser": return Color(red: 0.16, green: 0.34, blue: 0.62)
+        case "app:media": return Color(red: 0.43, green: 0.23, blue: 0.54)
+        case "app:files": return Color(red: 0.13, green: 0.39, blue: 0.52)
+        case "app:places": return Color(red: 0.12, green: 0.39, blue: 0.34)
+        case "app:music": return Color(red: 0.13, green: 0.39, blue: 0.32)
+        case "app:settings": return Color(red: 0.20, green: 0.24, blue: 0.37)
+        case "lock": return Color(red: 0.34, green: 0.29, blue: 0.53)
+        default: return Color(red: 0.20, green: 0.29, blue: 0.52)
         }
     }
 
