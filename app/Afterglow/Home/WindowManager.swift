@@ -7,7 +7,7 @@ enum WindowKind: String, CaseIterable, Sendable {
     case home, browser, media, files, games, places, settings, music, gameControls
     var title: String {
         switch self {
-        case .home: return "Afterglow"
+        case .home: return "ZeroXR"
         case .browser: return String(localized: "Browser")
         case .media: return String(localized: "Media")
         case .files: return String(localized: "Files")
@@ -282,15 +282,55 @@ final class HomeMenu {
     func layout(open: [WindowKind]) {
         openKinds = open
         var b: [ScenePanel.Button] = []
-        let apps: [(WindowKind, String)] = [(.browser, "safari.fill"), (.media, "photo.on.rectangle.angled"), (.files, "folder.fill"), (.games, "gamecontroller.fill"),
-                                            (.places, "mountain.2.fill"), (.music, "music.note"), (.settings, "gearshape.fill")]
+
+        // Quest-inspired launcher: a clean, evenly spaced app grid with a persistent lock tile.
+        // Keep the existing ScenePanel tile renderer and app actions so every tile stays functional.
+        let apps: [(WindowKind, String)] = [
+            (.games, "gamecontroller.fill"),
+            (.browser, "safari.fill"),
+            (.media, "photo.on.rectangle.angled"),
+            (.files, "folder.fill"),
+            (.places, "mountain.2.fill"),
+            (.music, "music.note"),
+            (.settings, "gearshape.fill")
+        ]
+        let columns = 4
+        let left: CGFloat = 0.035
+        let top: CGFloat = 0.075
+        let columnStep: CGFloat = 0.2375
+        let rowStep: CGFloat = 0.475
+        let tileWidth: CGFloat = 0.225
+        let tileHeight: CGFloat = 0.43
+
         for (i, (app, icon)) in apps.enumerated() {
-            let col = i % 4, row = i / 4
-            b.append(.init(id: "app:\(app.rawValue)", rect: CGRect(x: 0.03 + CGFloat(col) * 0.2375, y: 0.06 + CGFloat(row) * 0.47, width: 0.2275, height: 0.44),
-                           label: app.title, wide: true, icon: icon, style: .tile, accent: open.contains(app)))
+            let col = i % columns
+            let row = i / columns
+            b.append(.init(
+                id: "app:\(app.rawValue)",
+                rect: CGRect(
+                    x: left + CGFloat(col) * columnStep,
+                    y: top + CGFloat(row) * rowStep,
+                    width: tileWidth,
+                    height: tileHeight
+                ),
+                label: app.title,
+                wide: true,
+                icon: icon,
+                style: .tile,
+                accent: open.contains(app)
+            ))
         }
-        b.append(.init(id: "lock", rect: CGRect(x: 0.03 + 3 * 0.2375, y: 0.53, width: 0.2275, height: 0.44), label: String(localized: "Lock"), wide: true, icon: "lock.fill", style: .tile))
-        panel.set(buttons: b, version: "home|\(open.map(\.rawValue).joined())")
+
+        // Keep Lock in the lower-right position, separate from the app launch order.
+        b.append(.init(
+            id: "lock",
+            rect: CGRect(x: 0.7475, y: 0.55, width: 0.2175, height: 0.39),
+            label: String(localized: "Lock"),
+            wide: true,
+            icon: "lock.fill",
+            style: .tile
+        ))
+        panel.set(buttons: b, version: "zeroxr-home|\(open.map(\\.rawValue).joined())")
     }
 
     func press(_ id: String) -> Bool {
