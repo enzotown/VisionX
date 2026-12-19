@@ -244,6 +244,12 @@ final class Renderer {
         let home = HomeMenu(device: device)
         // The app takes Home's place: Home closes first, so the window lands where it was.
         home.onLaunch = { [weak self] kind in self?.windows?.close(.home); self?.launch(kind) }
+        home.onOpenWebApp = { [weak self] url in
+            guard let self else { return }
+            self.windows?.close(.home)
+            self.launch(.browser)
+            self.browser?.go(url)
+        }
         home.onLock = { [weak self] in self?.lock?.lock(reason: "the menu") }
         self.home = home
         let lock = AppLock(device: device)
