@@ -12,6 +12,8 @@ workflows:
         script: |
           cd "$CM_BUILD_DIR/app"
           xcodegen generate
+      - name: Install Metal Toolchain
+        script: xcodebuild -downloadComponent MetalToolchain
       - name: Build for iOS Simulator
         script: |
           xcodebuild \
@@ -44,6 +46,8 @@ workflows:
         script: |
           cd "$CM_BUILD_DIR/app"
           xcodegen generate
+      - name: Install Metal Toolchain
+        script: xcodebuild -downloadComponent MetalToolchain
       - name: Apply Apple provisioning profiles
         script: xcode-project use-profiles
       - name: Build signed IPA
