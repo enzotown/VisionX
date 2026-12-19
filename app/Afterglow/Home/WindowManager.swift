@@ -302,6 +302,8 @@ final class HomeMenu {
         // Main hero action and featured apps.
         b.append(.init(id: "hero:games", rect: CGRect(x: 0.235, y: 0.205, width: 0.31, height: 0.105),
                        label: "Explore games", icon: "gamecontroller.fill", style: .pill, accent: true))
+        b.append(.init(id: "store:status", rect: CGRect(x: 0.565, y: 0.205, width: 0.40, height: 0.105),
+                       label: "ZERO STORE  ·  Coming soon", icon: "bag.fill", style: .pill))
         b.append(.init(id: "section:featured", rect: CGRect(x: 0.235, y: 0.345, width: 0.42, height: 0.055),
                        label: "FEATURED APPS", style: .label))
         let featured: [(WindowKind, String, String)] = [
@@ -354,7 +356,7 @@ final class HomeMenu {
         if id.hasPrefix("nav:"), let kind = WindowKind(rawValue: String(id.dropFirst(4))) { onLaunch?(kind); return true }
         if id.hasPrefix("dock:"), let kind = WindowKind(rawValue: String(id.dropFirst(5))) { onLaunch?(kind); return true }
         if id == "hero:games" { onLaunch?(.games); return true }
-        if id == "quick:settings" { onLaunch?(.settings); return true }
+        if id == "quick:settings" || id.hasPrefix("quick:") { onLaunch?(.settings); return true }
         if id == "lock" { onLock?(); return true }
         return id == "close"
     }
