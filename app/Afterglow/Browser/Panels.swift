@@ -134,18 +134,25 @@ struct ButtonsView: View {
     let titleHighlight: Bool
     var subtitle: String? = nil
     var transparent = false
+    var questStyle = false
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            if !transparent { PanelStyle.glass() }
+            if questStyle {
+                RoundedRectangle(cornerRadius: 38, style: .continuous)
+                    .fill(Color(red: 0.96, green: 0.97, blue: 0.99))
+                    .overlay(RoundedRectangle(cornerRadius: 38, style: .continuous)
+                        .strokeBorder(Color.black.opacity(0.08), lineWidth: 2))
+                    .shadow(color: .black.opacity(0.12), radius: 24, y: 10)
+            } else if !transparent { PanelStyle.glass() }
             if let title {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
                         .font(.system(size: 84, weight: .semibold, design: PanelStyle.font))
-                        .foregroundStyle(titleHighlight ? PanelStyle.accent : PanelStyle.text)
+                        .foregroundStyle(questStyle ? Color(red: 0.10, green: 0.12, blue: 0.17) : (titleHighlight ? PanelStyle.accent : PanelStyle.text))
                         .lineLimit(1)
                     if let subtitle {
-                        Text(subtitle).font(.system(size: 54, weight: .regular, design: PanelStyle.font)).foregroundStyle(PanelStyle.dim).lineLimit(1)
+                        Text(subtitle).font(.system(size: 42, weight: .regular, design: PanelStyle.font)).foregroundStyle(questStyle ? Color.black.opacity(0.52) : PanelStyle.dim).lineLimit(1)
                     }
                 }
                 .padding(.horizontal, 48)
@@ -167,6 +174,7 @@ struct ButtonBody: View {
     let button: ScenePanel.Button
     let rect: CGRect
     let hovered: Bool
+    var questStyle = false
 
     private var isSymbol: Bool {
         guard let icon = button.icon, let first = icon.unicodeScalars.first else { return false }
@@ -183,6 +191,20 @@ struct ButtonBody: View {
         }
     }
 
+    private var tileColor: Color {
+        switch button.id {
+        case "app:games": return Color(red: 0.98, green: 0.48, blue: 0.12)
+        case "app:browser": return Color(red: 0.27, green: 0.55, blue: 0.91)
+        case "app:media": return Color(red: 0.82, green: 0.34, blue: 0.78)
+        case "app:files": return Color(red: 0.30, green: 0.66, blue: 0.83)
+        case "app:places": return Color(red: 0.18, green: 0.62, blue: 0.47)
+        case "app:music": return Color(red: 0.15, green: 0.64, blue: 0.39)
+        case "app:settings": return Color(red: 0.38, green: 0.42, blue: 0.51)
+        case "lock": return Color(red: 0.94, green: 0.55, blue: 0.12)
+        default: return Color(red: 0.32, green: 0.48, blue: 0.78)
+        }
+    }
+
     var body: some View {
         let h = rect.height
         switch button.style {
@@ -192,13 +214,35 @@ struct ButtonBody: View {
                     .font(.system(size: max(60, min(h * 0.55, 96)), weight: .medium, design: PanelStyle.font))
                     .foregroundStyle(PanelStyle.text).minimumScaleFactor(0.5).lineLimit(1).padding(6))
         case .tile:
-            PanelStyle.control(hovered: hovered, radius: min(44, h * 0.16), accent: button.accent)
-                .overlay(VStack(spacing: h * 0.06) {
-                    icon(size: h * 0.36)
+            if questStyle {
+                VStack(spacing: 10) {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .fill(tileColor)
+                        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.7), lineWidth: 2))
+                        .overlay(icon(size: min(rect.width, h) * 0.34)
+                            .foregroundStyle(.white))
+                        .overlay(alignment: .topTrailing) {
+                            if button.accent {
+                                Circle().fill(Color(red: 0.18, green: 0.55, blue: 0.96))
+                                    .frame(width: 18, height: 18).padding(12)
+                            }
+                        }
                     Text(button.label)
-                        .font(.system(size: max(56, min(h * 0.17, 72)), weight: .medium, design: PanelStyle.font))
-                        .foregroundStyle(PanelStyle.text).minimumScaleFactor(0.6).lineLimit(1)
-                }.padding(10))
+                        .font(.system(size: max(42, min(h * 0.15, 62)), weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color(red: 0.15, green: 0.17, blue: 0.21))
+                        .minimumScaleFactor(0.55).lineLimit(1)
+                }
+                .padding(.horizontal, 4)
+            } else {
+                PanelStyle.control(hovered: hovered, radius: min(44, h * 0.16), accent: button.accent)
+                    .overlay(VStack(spacing: h * 0.06) {
+                        icon(size: h * 0.36)
+                        Text(button.label)
+                            .font(.system(size: max(56, min(h * 0.17, 72)), weight: .medium, design: PanelStyle.font))
+                            .foregroundStyle(PanelStyle.text).minimumScaleFactor(0.6).lineLimit(1)
+                    }.padding(10))
+            }
         case .pill:
             PanelStyle.control(hovered: hovered, radius: h / 2, accent: button.accent)
                 .overlay(HStack(spacing: 18) {
