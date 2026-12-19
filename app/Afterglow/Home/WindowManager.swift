@@ -271,6 +271,7 @@ final class WindowManager {
 final class HomeMenu {
     let panel: ScenePanel
     var onLaunch: ((WindowKind) -> Void)?
+    var onOpenWebApp: ((String) -> Void)?
     var onLock: (() -> Void)?
     private var openKinds: [WindowKind] = []
 
@@ -299,26 +300,29 @@ final class HomeMenu {
             ))
         }
 
-        // Main hero action and featured apps.
+        // Main hero action and a real web-app launcher. Each shortcut opens the
+        // selected service in the existing WebKit browser (not a fake native app).
         b.append(.init(id: "hero:games", rect: CGRect(x: 0.235, y: 0.205, width: 0.31, height: 0.105),
                        label: "Explore games", icon: "gamecontroller.fill", style: .pill, accent: true))
         b.append(.init(id: "store:status", rect: CGRect(x: 0.565, y: 0.205, width: 0.40, height: 0.105),
                        label: "ZERO STORE  ·  Coming soon", icon: "bag.fill", style: .pill))
-        b.append(.init(id: "section:featured", rect: CGRect(x: 0.235, y: 0.345, width: 0.42, height: 0.055),
-                       label: "FEATURED APPS", style: .label))
-        let featured: [(WindowKind, String, String)] = [
-            (.games, "gamecontroller.fill", "Games"),
-            (.browser, "safari.fill", "Browser"),
-            (.media, "play.rectangle.fill", "Media"),
-            (.music, "music.note", "Music")
+        b.append(.init(id: "section:webapps", rect: CGRect(x: 0.235, y: 0.405, width: 0.42, height: 0.06),
+                       label: "WEB APPS  ·  Open in ZeroXR Browser", style: .label))
+        let webApps: [(String, String, String)] = [
+            ("youtube", "play.rectangle.fill", "YouTube"),
+            ("tiktok", "music.note", "TikTok"),
+            ("discord", "bubble.left.and.bubble.right.fill", "Discord"),
+            ("wx", "message.fill", "WX Chat"),
+            ("spotify", "waveform", "Spotify"),
+            ("twitch", "video.fill", "Twitch")
         ]
-        for (i, app) in featured.enumerated() {
-            let col = i % 2
-            let row = i / 2
-            b.append(.init(id: "app:\(app.0.rawValue)",
-                           rect: CGRect(x: 0.235 + CGFloat(col) * 0.205, y: 0.415 + CGFloat(row) * 0.205,
-                                        width: 0.19, height: 0.175),
-                           label: app.2, icon: app.1, style: .tile, accent: open.contains(app.0)))
+        for (i, app) in webApps.enumerated() {
+            let col = i % 3
+            let row = i / 3
+            b.append(.init(id: "webapp:\(app.0)",
+                           rect: CGRect(x: 0.235 + CGFloat(col) * 0.143, y: 0.485 + CGFloat(row) * 0.145,
+                                        width: 0.132, height: 0.12),
+                           label: app.2, icon: app.1, style: .tile))
         }
 
         // Right-side quick panel: opens the real Settings app; descriptive rows do not pretend
@@ -356,6 +360,18 @@ final class HomeMenu {
         if id.hasPrefix("nav:"), let kind = WindowKind(rawValue: String(id.dropFirst(4))) { onLaunch?(kind); return true }
         if id.hasPrefix("dock:"), let kind = WindowKind(rawValue: String(id.dropFirst(5))) { onLaunch?(kind); return true }
         if id == "hero:games" { onLaunch?(.games); return true }
+        if id.hasPrefix("webapp:") {
+            let app = String(id.dropFirst("webapp:".count))
+            let urls = [
+                "youtube": "https://www.youtube.com/",
+                "tiktok": "https://www.tiktok.com/",
+                "discord": "https://discord.com/app",
+                "wx": "https://wx.lovable.app/",
+                "spotify": "https://open.spotify.com/",
+                "twitch": "https://www.twitch.tv/"
+            ]
+            if let url = urls[app] { onOpenWebApp?(url); return true }
+        }
         if id == "quick:settings" || id.hasPrefix("quick:") { onLaunch?(.settings); return true }
         if id == "lock" { onLock?(); return true }
         return id == "close"
