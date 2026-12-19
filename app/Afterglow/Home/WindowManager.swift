@@ -283,58 +283,78 @@ final class HomeMenu {
         openKinds = open
         var b: [ScenePanel.Button] = []
 
-        // Quest-inspired launcher: a clean, evenly spaced app grid with a persistent lock tile.
-        // Keep the existing ScenePanel tile renderer and app actions so every tile stays functional.
-        let apps: [(WindowKind, String)] = [
-            (.games, "gamecontroller.fill"),
-            (.browser, "safari.fill"),
-            (.media, "photo.on.rectangle.angled"),
-            (.files, "folder.fill"),
-            (.places, "mountain.2.fill"),
-            (.music, "music.note"),
-            (.settings, "gearshape.fill")
+        // Left navigation rail: real app destinations already supported by WindowManager.
+        let nav: [(WindowKind, String)] = [
+            (.home, "house.fill"), (.games, "gamecontroller.fill"),
+            (.browser, "safari.fill"), (.media, "play.rectangle.fill"),
+            (.files, "folder.fill"), (.places, "mountain.2.fill"),
+            (.music, "music.note"), (.settings, "gearshape.fill")
         ]
-        let columns = 4
-        let left: CGFloat = 0.035
-        let top: CGFloat = 0.205
-        let columnStep: CGFloat = 0.2375
-        let rowStep: CGFloat = 0.385
-        let tileWidth: CGFloat = 0.225
-        let tileHeight: CGFloat = 0.34
-
-        for (i, (app, icon)) in apps.enumerated() {
-            let col = i % columns
-            let row = i / columns
+        for (i, item) in nav.enumerated() {
             b.append(.init(
-                id: "app:\(app.rawValue)",
-                rect: CGRect(
-                    x: left + CGFloat(col) * columnStep,
-                    y: top + CGFloat(row) * rowStep,
-                    width: tileWidth,
-                    height: tileHeight
-                ),
-                label: app.title,
-                wide: true,
-                icon: icon,
-                style: .tile,
-                accent: open.contains(app)
+                id: item.0 == .home ? "nav:home" : "nav:\(item.0.rawValue)",
+                rect: CGRect(x: 0.025, y: 0.205 + CGFloat(i) * 0.083, width: 0.175, height: 0.071),
+                label: item.0 == .home ? "Home" : item.0.title,
+                icon: item.1, style: .pill, accent: item.0 == .home || open.contains(item.0)
             ))
         }
 
-        // Keep Lock in the lower-right position, separate from the app launch order.
-        b.append(.init(
-            id: "lock",
-            rect: CGRect(x: 0.7475, y: 0.62, width: 0.2175, height: 0.30),
-            label: String(localized: "Lock"),
-            wide: true,
-            icon: "lock.fill",
-            style: .tile
-        ))
-        panel.set(buttons: b, version: "zeroxr-quest-home|\(open.map(\\.rawValue).joined())")
+        // Main hero action and featured apps.
+        b.append(.init(id: "hero:games", rect: CGRect(x: 0.235, y: 0.205, width: 0.31, height: 0.105),
+                       label: "Explore games", icon: "gamecontroller.fill", style: .pill, accent: true))
+        b.append(.init(id: "section:featured", rect: CGRect(x: 0.235, y: 0.345, width: 0.42, height: 0.055),
+                       label: "FEATURED APPS", style: .label))
+        let featured: [(WindowKind, String, String)] = [
+            (.games, "gamecontroller.fill", "Games"),
+            (.browser, "safari.fill", "Browser"),
+            (.media, "play.rectangle.fill", "Media"),
+            (.music, "music.note", "Music")
+        ]
+        for (i, app) in featured.enumerated() {
+            let col = i % 2
+            let row = i / 2
+            b.append(.init(id: "app:\(app.0.rawValue)",
+                           rect: CGRect(x: 0.235 + CGFloat(col) * 0.205, y: 0.415 + CGFloat(row) * 0.205,
+                                        width: 0.19, height: 0.175),
+                           label: app.2, icon: app.1, style: .tile, accent: open.contains(app.0)))
+        }
+
+        // Right-side quick panel: opens the real Settings app; descriptive rows do not pretend
+        // that unsupported hardware toggles or a PCVR connection are already implemented.
+        b.append(.init(id: "section:quick", rect: CGRect(x: 0.68, y: 0.205, width: 0.285, height: 0.06),
+                       label: "QUICK SETTINGS", style: .label))
+        let quick: [(String, String, String)] = [
+            ("wifi", "Wi-Fi", "Device connection"),
+            ("hand.raised.fill", "Hand tracking", "When supported"),
+            ("sun.max.fill", "Display", "Brightness & fit"),
+            ("slider.horizontal.3", "Performance", "Rendering settings")
+        ]
+        for (i, item) in quick.enumerated() {
+            b.append(.init(id: "quick:\(i)", rect: CGRect(x: 0.68, y: 0.285 + CGFloat(i) * 0.105,
+                                                           width: 0.285, height: 0.085),
+                           label: item.1 + "  ·  " + item.2, icon: item.0, style: .row))
+        }
+        b.append(.init(id: "quick:settings", rect: CGRect(x: 0.68, y: 0.72, width: 0.285, height: 0.085),
+                       label: "Open all settings", icon: "arrow.up.right", style: .pill, accent: true))
+
+        // Bottom dock, mirroring the visual concept while keeping every shortcut connected.
+        let dock: [(WindowKind, String)] = [(.games, "Games"), (.browser, "Browser"), (.media, "Media"),
+                                            (.files, "Files"), (.music, "Music"), (.settings, "Settings")]
+        for (i, item) in dock.enumerated() {
+            b.append(.init(id: "dock:\(item.0.rawValue)",
+                           rect: CGRect(x: 0.235 + CGFloat(i) * 0.12, y: 0.825, width: 0.108, height: 0.105),
+                           label: item.1, icon: item.0.icon, style: .pill, accent: open.contains(item.0)))
+        }
+
+        panel.set(buttons: b, version: "zeroxr-dashboard-v2|\(open.map(\\.rawValue).joined())")
     }
 
     func press(_ id: String) -> Bool {
         if id.hasPrefix("app:"), let kind = WindowKind(rawValue: String(id.dropFirst(4))) { onLaunch?(kind); return true }
+        if id.hasPrefix("nav:"), let kind = WindowKind(rawValue: String(id.dropFirst(4))) { onLaunch?(kind); return true }
+        if id.hasPrefix("dock:"), let kind = WindowKind(rawValue: String(id.dropFirst(5))) { onLaunch?(kind); return true }
+        if id == "hero:games" { onLaunch?(.games); return true }
+        if id == "quick:settings" { onLaunch?(.settings); return true }
         if id == "lock" { onLock?(); return true }
         return id == "close"
     }
