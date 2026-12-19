@@ -296,11 +296,11 @@ final class HomeMenu {
         ]
         let columns = 4
         let left: CGFloat = 0.035
-        let top: CGFloat = 0.075
+        let top: CGFloat = 0.205
         let columnStep: CGFloat = 0.2375
-        let rowStep: CGFloat = 0.475
+        let rowStep: CGFloat = 0.385
         let tileWidth: CGFloat = 0.225
-        let tileHeight: CGFloat = 0.43
+        let tileHeight: CGFloat = 0.34
 
         for (i, (app, icon)) in apps.enumerated() {
             let col = i % columns
@@ -324,13 +324,13 @@ final class HomeMenu {
         // Keep Lock in the lower-right position, separate from the app launch order.
         b.append(.init(
             id: "lock",
-            rect: CGRect(x: 0.7475, y: 0.55, width: 0.2175, height: 0.39),
+            rect: CGRect(x: 0.7475, y: 0.62, width: 0.2175, height: 0.30),
             label: String(localized: "Lock"),
             wide: true,
             icon: "lock.fill",
             style: .tile
         ))
-        panel.set(buttons: b, version: "zeroxr-home|\(open.map(\\.rawValue).joined())")
+        panel.set(buttons: b, version: "zeroxr-quest-home|\(open.map(\\.rawValue).joined())")
     }
 
     func press(_ id: String) -> Bool {
@@ -340,6 +340,6 @@ final class HomeMenu {
     }
 
     func render() {
-        panel.render(ButtonsView(size: CGSize(width: 1600, height: 900), buttons: panel.buttons, hovered: panel.hovered, title: nil, titleHighlight: true))
+        panel.render(ButtonsView(size: CGSize(width: 1600, height: 900), buttons: panel.buttons, hovered: panel.hovered, title: "Library", titleHighlight: false, subtitle: "Your apps and experiences", questStyle: true))
     }
 }
