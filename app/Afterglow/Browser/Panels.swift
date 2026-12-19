@@ -161,7 +161,7 @@ struct ButtonsView: View {
             ForEach(buttons, id: \.id) { button in
                 let r = CGRect(x: button.rect.minX * size.width, y: button.rect.minY * size.height,
                                width: button.rect.width * size.width, height: button.rect.height * size.height).insetBy(dx: 6, dy: 6)
-                ButtonBody(button: button, rect: r, hovered: hovered == button.id)
+                ButtonBody(button: button, rect: r, hovered: hovered == button.id, questStyle: questStyle)
                     .frame(width: r.width, height: r.height)
                     .position(x: r.midX, y: r.midY)
             }
