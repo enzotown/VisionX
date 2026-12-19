@@ -314,14 +314,17 @@ final class HomeMenu {
             ("discord", "bubble.left.and.bubble.right.fill", "Discord"),
             ("wx", "message.fill", "WX Chat"),
             ("spotify", "waveform", "Spotify"),
-            ("twitch", "video.fill", "Twitch")
+            ("twitch", "video.fill", "Twitch"),
+            ("roblox", "gamecontroller.fill", "Roblox"),
+            ("netflix", "play.tv.fill", "Netflix"),
+            ("prime", "film.fill", "Prime Video")
         ]
         for (i, app) in webApps.enumerated() {
             let col = i % 3
             let row = i / 3
             b.append(.init(id: "webapp:\(app.0)",
-                           rect: CGRect(x: 0.235 + CGFloat(col) * 0.143, y: 0.485 + CGFloat(row) * 0.145,
-                                        width: 0.132, height: 0.12),
+                           rect: CGRect(x: 0.235 + CGFloat(col) * 0.143, y: 0.475 + CGFloat(row) * 0.105,
+                                        width: 0.132, height: 0.092),
                            label: app.2, icon: app.1, style: .tile))
         }
 
