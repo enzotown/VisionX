@@ -343,6 +343,15 @@ final class HomeMenu {
         b.append(.init(id: "quick:settings", rect: CGRect(x: 0.68, y: 0.72, width: 0.285, height: 0.085),
                        label: "Open all settings", icon: "arrow.up.right", style: .pill, accent: true))
 
+        // Extra ZeroOS destinations: these reuse existing native windows or open a
+        // clearly identified web service through the browser.
+        b.append(.init(id: "section:more", rect: CGRect(x: 0.68, y: 0.815, width: 0.285, height: 0.045),
+                       label: "MORE ZEROOS", style: .label))
+        b.append(.init(id: "more:library", rect: CGRect(x: 0.68, y: 0.865, width: 0.135, height: 0.07),
+                       label: "Library", icon: "square.grid.2x2.fill", style: .pill))
+        b.append(.init(id: "more:worlds", rect: CGRect(x: 0.83, y: 0.865, width: 0.135, height: 0.07),
+                       label: "Worlds", icon: "globe.americas.fill", style: .pill))
+
         // Bottom dock, mirroring the visual concept while keeping every shortcut connected.
         let dock: [(WindowKind, String)] = [(.games, "Games"), (.browser, "Browser"), (.media, "Media"),
                                             (.files, "Files"), (.music, "Music"), (.settings, "Settings")]
@@ -360,6 +369,8 @@ final class HomeMenu {
         if id.hasPrefix("nav:"), let kind = WindowKind(rawValue: String(id.dropFirst(4))) { onLaunch?(kind); return true }
         if id.hasPrefix("dock:"), let kind = WindowKind(rawValue: String(id.dropFirst(5))) { onLaunch?(kind); return true }
         if id == "hero:games" { onLaunch?(.games); return true }
+        if id == "more:library" { onLaunch?(.games); return true }
+        if id == "more:worlds" { onLaunch?(.places); return true }
         if id.hasPrefix("webapp:") {
             let app = String(id.dropFirst("webapp:".count))
             let urls = [
@@ -368,7 +379,12 @@ final class HomeMenu {
                 "discord": "https://discord.com/app",
                 "wx": "https://wx.lovable.app/",
                 "spotify": "https://open.spotify.com/",
-                "twitch": "https://www.twitch.tv/"
+                "twitch": "https://www.twitch.tv/",
+                "roblox": "https://www.roblox.com/",
+                "netflix": "https://www.netflix.com/",
+                "prime": "https://www.primevideo.com/",
+                "reddit": "https://www.reddit.com/",
+                "itch": "https://itch.io/games"
             ]
             if let url = urls[app] { onOpenWebApp?(url); return true }
         }
