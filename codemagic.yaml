@@ -1,0 +1,57 @@
+workflows:
+  zeroxr-ios-simulator:
+    name: ZeroXR iOS - Simulator check
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    environment:
+      xcode: "27.0"
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate the native Xcode project
+        script: |
+          cd "$CM_BUILD_DIR/app"
+          xcodegen generate
+      - name: Build for iOS Simulator
+        script: |
+          xcodebuild \
+            -project "$CM_BUILD_DIR/app/Afterglow.xcodeproj" \
+            -scheme Afterglow \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$CM_BUILD_DIR/build/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+    artifacts:
+      - build/DerivedData/Build/Products/Debug-iphonesimulator/*.app
+      - /tmp/xcodebuild_logs/*.log
+
+  zeroxr-ios-device:
+    name: ZeroXR iOS - Signed device IPA
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: codemagic
+    environment:
+      ios_signing:
+        distribution_type: development
+        bundle_identifier: com.wemiller.afterglow
+      xcode: "27.0"
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate the native Xcode project
+        script: |
+          cd "$CM_BUILD_DIR/app"
+          xcodegen generate
+      - name: Apply Apple provisioning profiles
+        script: xcode-project use-profiles
+      - name: Build signed IPA
+        script: |
+          xcode-project build-ipa \
+            --project "$CM_BUILD_DIR/app/Afterglow.xcodeproj" \
+            --scheme Afterglow
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
