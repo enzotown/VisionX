@@ -247,7 +247,7 @@ final class Renderer {
         home.onOpenWebApp = { [weak self] url in
             guard let self else { return }
             self.windows?.close(.home)
-            self.launch(.browser)
+            self.launch(WindowKind.browser)
             self.browser?.go(url)
         }
         home.onLock = { [weak self] in self?.lock?.lock(reason: "the menu") }
