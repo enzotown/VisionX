@@ -1,4 +1,4 @@
-# The native Afterglow app's Xcode project, generated with xcodegen (brew install xcodegen):
+# The native ZeroXR app's Xcode project, generated with xcodegen (brew install xcodegen):
 #   cd app && xcodegen generate
 # Tools/native_build_and_run.sh regenerates it when this file is newer than the project.
 name: Afterglow
@@ -55,7 +55,7 @@ targets:
       base:
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         PRODUCT_BUNDLE_IDENTIFIER: com.wemiller.afterglow
-        PRODUCT_NAME: Afterglow
+        PRODUCT_NAME: ZeroXR
         # iPhone only. Without this on the target, XcodeGen's preset (iPhone and iPad) wins over
         # the project-wide value above and the app ships with iPad in UIDeviceFamily.
         TARGETED_DEVICE_FAMILY: "1"
