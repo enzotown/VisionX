@@ -364,7 +364,7 @@ final class HomeMenu {
                            label: item.1, icon: item.0.icon, style: .pill, accent: open.contains(item.0)))
         }
 
-        panel.set(buttons: b, version: "zeroxr-dashboard-v2|\(open.map(\\.rawValue).joined())")
+        panel.set(buttons: b, version: "zeroxr-dashboard-v2|\(open.map(\.rawValue).joined())")
     }
 
     func press(_ id: String) -> Bool {
