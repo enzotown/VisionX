@@ -1,6 +1,11 @@
 # Rebuild trigger: Swift key-path compile fix
 name: Build ZeroXR IPA
 
+# Keep IPA attempts serialized so a queued build is not superseded by another attempt.
+concurrency:
+  group: zeroxr-ipa-${{ github.ref }}
+  cancel-in-progress: false
+
 on:
   workflow_dispatch:
   push:
@@ -16,6 +21,7 @@ permissions:
 jobs:
   build-ipa:
     name: Build unsigned iPhone IPA
+    timeout-minutes: 90
     runs-on: xcode-27
     steps:
       - name: Check out source
