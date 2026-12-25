@@ -20,6 +20,9 @@ workflows:
         script: |
           cd "$CM_BUILD_DIR/app"
           xcodegen generate
+      - name: Install Metal Toolchain
+        script: |
+          xcodebuild -downloadComponent MetalToolchain
       - name: Archive ZeroXR for iPhone without signing
         script: |
           set -euo pipefail
