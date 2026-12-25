@@ -25,7 +25,7 @@ surroundings**, twenty-four bundled photospheres, a visionOS-style interface of 
 with a launcher, a dock and a phone view, and twelve games with lit 3D graphics. It is built and
 tested on the **iPhone 18 Pro Max** with its own printed viewer.
 
-**Build it**: follow the instructions below to build the current iOS app. The public app identity is being rebranded to ZeroXR; the repository remains VisionX.
+**Build it**: follow the instructions below to build the current iOS app. The public app identity is ZeroXR; the repository remains VisionX.
 
 ## Gallery
 
