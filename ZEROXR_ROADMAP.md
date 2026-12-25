@@ -23,12 +23,15 @@ The current codebase already contains a Metal stereo renderer, ARKit tracking an
 - Support trusted WebXR experiences and bundled native experiences first.
 - Treat imported packages as data until they pass validation; never execute arbitrary downloaded code.
 
-## Priority 3 — Inputs and accessories
+## Priority 3 — Controller support and spatial pointers
 
-- Improve Bluetooth controller discovery and per-game mappings using Apple's GameController framework.
-- Add a controller test/calibration screen and show connection/battery state when available.
-- Keep gaze, pinch, touch and controller inputs configurable and expose which are supported on the current device.
-- Add keyboard and pointer support where iOS permits.
+- Use Apple's GameController framework for Bluetooth discovery, connection state, input profiles and supported motion data.
+- Explicitly test Nintendo Switch Joy-Con (left/right separately and paired), Nintendo Switch Pro Controller, and common MFi/Bluetooth controllers on each supported iOS version. Do not promise motion tracking for a controller unless iOS exposes its motion sensors.
+- Add a controller setup screen showing the detected controller name, button/stick test, supported motion capabilities, battery when available, and configurable mappings.
+- Add a Quest-style controller ray: a visible beam emitted from the controller pose, a small reticle at the ray hit point, hover/highlight feedback, and trigger/A-button selection. Use the controller's reported attitude when available; otherwise provide a clearly labelled fallback based on head/gaze direction plus stick adjustment.
+- Map common actions consistently: primary trigger/A = select, B = back, menu = system menu, left stick = movement/scroll, right stick = snap turn or pointer adjustment. Allow per-game remapping and avoid hard-coding assumptions about Joy-Con button labels.
+- Keep gaze, pinch, touch and controller input available together. Show which input methods are active and provide a recenter action.
+- Do not imply that a Joy-Con has Quest Touch Controller 6DoF tracking: phone-based XR and most Bluetooth pads provide limited pose information. The ray must degrade gracefully when full controller pose is unavailable.
 
 ## Priority 4 — Social and multiplayer
 
@@ -38,13 +41,14 @@ The current codebase already contains a Metal stereo renderer, ARKit tracking an
 - Use explicit opt-in, visible mute/leave controls and minimal network data. Never upload camera frames, Photos, raw hand images or precise room scans.
 - Add voice only after permissions, moderation, mute and safety controls are designed.
 
-## Priority 5 — More experiences and Quest-inspired compatibility
+## Priority 5 — Quest-inspired game compatibility
 
-- Add a curated ZeroXR experience catalog and developer documentation.
-- Support WebXR content that already targets browser-based XR APIs.
-- Native Quest titles are not drop-in iOS apps. Each title needs a compatible iOS/WebXR port, a licensed cross-platform build, or an optional streaming solution from hardware that can run it.
-- Keep compatibility labels explicit: Native iOS, WebXR, streamed, or unsupported.
-- Respect upstream licenses, asset rights, attribution and platform rules before adapting any third-party project.
+- First support WebXR games and experiences that already run in the built-in browser.
+- A native Quest/Android APK is not an iOS app and cannot simply be installed or launched by ZeroXR. Android APK compatibility requires a real Android runtime/translation layer for iOS, and no such runtime is currently integrated in this repository.
+- Investigate an open-source, legally compatible runtime only after verifying that it can run on iOS 26, supports the iPhone hardware, and can expose its rendered frames and input to ZeroXR without private APIs or unsafe security workarounds.
+- For titles that cannot run locally, consider optional streaming from a separate compatible computer/device; label this as streaming, not native iPhone execution.
+- Each catalog entry must state its compatibility type: Native iOS, WebXR, Streamed, Experimental runtime, or Unsupported.
+- Do not promise Quest Store compatibility or claim that arbitrary Quest APKs work. Require users to have the rights to any game files they provide, and respect upstream licenses, asset rights, attribution and platform rules.
 
 ## Delivery rules
 
