@@ -3,26 +3,36 @@ workflows:
     name: ZeroXR — unsigned iPhone IPA
     max_build_duration: 120
     instance_type: mac_mini_m2
+
     environment:
       xcode: latest
+
     scripts:
       - name: Show build tools
         script: |
+          set -euo pipefail
           xcodebuild -version
           swift --version
+
       - name: Install XcodeGen
         script: |
+          set -euo pipefail
           if ! command -v xcodegen >/dev/null 2>&1; then
             brew install xcodegen
           fi
           xcodegen --version
+
       - name: Generate the existing Afterglow Xcode project
         script: |
+          set -euo pipefail
           cd "$CM_BUILD_DIR/app"
           xcodegen generate
+
       - name: Install Metal Toolchain
         script: |
+          set -euo pipefail
           xcodebuild -downloadComponent MetalToolchain
+
       - name: Archive ZeroXR for iPhone without signing
         script: |
           set -euo pipefail
@@ -38,19 +48,50 @@ workflows:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             archive
-      - name: Package the unsigned IPA
+
+      - name: Package and verify unsigned IPA
         script: |
           set -euo pipefail
-          APP_PATH="$CM_BUILD_DIR/build/ZeroXR.xcarchive/Products/Applications/ZeroXR.app"
-          test -d "$APP_PATH"
+
+          ARCHIVE_PATH="$CM_BUILD_DIR/build/ZeroXR.xcarchive"
+          APPS_DIR="$ARCHIVE_PATH/Products/Applications"
+          APP_PATH="$APPS_DIR/ZeroXR.app"
+
+          if [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: Expected ZeroXR.app was not found in the archive."
+            echo "Apps found in archive:"
+            find "$APPS_DIR" -maxdepth 2 -print 2>/dev/null || true
+            exit 1
+          fi
+
+          if [ ! -f "$APP_PATH/Info.plist" ]; then
+            echo "ERROR: ZeroXR.app has no Info.plist."
+            exit 1
+          fi
+
+          EXECUTABLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP_PATH/Info.plist")
+          if [ ! -f "$APP_PATH/$EXECUTABLE" ]; then
+            echo "ERROR: App executable missing: $EXECUTABLE"
+            exit 1
+          fi
+
           PACKAGE_DIR="$CM_BUILD_DIR/build/ipa"
           rm -rf "$PACKAGE_DIR"
           mkdir -p "$PACKAGE_DIR/Payload"
           ditto "$APP_PATH" "$PACKAGE_DIR/Payload/ZeroXR.app"
+
           cd "$PACKAGE_DIR"
-          /usr/bin/zip -qry "$CM_BUILD_DIR/ZeroXR-unsigned.ipa" Payload
-          test -s "$CM_BUILD_DIR/ZeroXR-unsigned.ipa"
+          /usr/bin/zip -qry "$CM_BUILD_DIR/ZeroXR.ipa" Payload
+
+          test -s "$CM_BUILD_DIR/ZeroXR.ipa"
+          /usr/bin/unzip -t "$CM_BUILD_DIR/ZeroXR.ipa"
+
+          echo "IPA CREATED:"
+          ls -lh "$CM_BUILD_DIR/ZeroXR.ipa"
+          echo "IPA CONTENTS:"
+          /usr/bin/unzip -l "$CM_BUILD_DIR/ZeroXR.ipa" | head -40
+
     artifacts:
-      - ZeroXR-unsigned.ipa
+      - ZeroXR.ipa
+      - build/ZeroXR.xcarchive/**
       - /tmp/xcodebuild_logs/*.log
-      - build/ZeroXR.xcarchive/Products/Applications/ZeroXR.app
