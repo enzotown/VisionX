@@ -94,9 +94,8 @@ workflows:
           echo "IPA CREATED:"
           ls -lh "$IPA_PATH"
           echo "IPA CONTENTS:"
-          /usr/bin/unzip -l "$IPA_PATH" | head -40
+          /usr/bin/unzip -l "$IPA_PATH"
 
     artifacts:
       - build/ZeroXR.ipa
-      - build/ZeroXR.xcarchive/**
       - /tmp/xcodebuild_logs/*.log
