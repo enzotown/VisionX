@@ -58,9 +58,13 @@ workflows:
           APP_PATH="$APPS_DIR/ZeroXR.app"
 
           if [ ! -d "$APP_PATH" ]; then
-            echo "ERROR: Expected ZeroXR.app was not found in the archive."
+            APP_PATH="$APPS_DIR/Afterglow.app"
+          fi
+
+          if [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: No iOS .app was found in the archive."
             echo "Apps found in archive:"
-            find "$APPS_DIR" -maxdepth 2 -print 2>/dev/null || true
+            find "$APPS_DIR" -maxdepth 3 -name "*.app" -print 2>/dev/null || true
             exit 1
           fi
 
@@ -81,17 +85,18 @@ workflows:
           ditto "$APP_PATH" "$PACKAGE_DIR/Payload/ZeroXR.app"
 
           cd "$PACKAGE_DIR"
-          /usr/bin/zip -qry "$CM_BUILD_DIR/ZeroXR.ipa" Payload
+          IPA_PATH="$CM_BUILD_DIR/build/ZeroXR.ipa"
+          /usr/bin/zip -qry "$IPA_PATH" Payload
 
-          test -s "$CM_BUILD_DIR/ZeroXR.ipa"
-          /usr/bin/unzip -t "$CM_BUILD_DIR/ZeroXR.ipa"
+          test -s "$IPA_PATH"
+          /usr/bin/unzip -t "$IPA_PATH"
 
           echo "IPA CREATED:"
-          ls -lh "$CM_BUILD_DIR/ZeroXR.ipa"
+          ls -lh "$IPA_PATH"
           echo "IPA CONTENTS:"
-          /usr/bin/unzip -l "$CM_BUILD_DIR/ZeroXR.ipa" | head -40
+          /usr/bin/unzip -l "$IPA_PATH" | head -40
 
     artifacts:
-      - ZeroXR.ipa
+      - build/ZeroXR.ipa
       - build/ZeroXR.xcarchive/**
       - /tmp/xcodebuild_logs/*.log
