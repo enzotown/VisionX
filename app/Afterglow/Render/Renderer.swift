@@ -320,7 +320,7 @@ final class Renderer {
         }
         // Music is a small remote, not a wall (owner, 2026-11-08: still giant).
         // The browser's bar stands above its chrome, so it hangs lower for the whole to stay centred.
-        let window = windows.open(kind, head: lastHead, aspect: aspect, width: kind == .music ? 1.0 : nil, headroom: kind == .browser ? 0.26 : 0)
+        let window = windows.open(kind, head: lastHead, aspect: aspect, width: kind == .music ? 1.0 : kind == .home ? 1.1 : nil, headroom: kind == .browser ? 0.26 : 0)
         switch kind {
         case .browser:
             toolbar?.noteOpened(.browser)
