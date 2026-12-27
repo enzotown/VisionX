@@ -252,6 +252,7 @@ final class Renderer {
         }
         home.onLock = { [weak self] in self?.lock?.lock(reason: "the menu") }
         home.onRecord = { [weak self] in self?.toggleRecording(eye: 0) }
+        home.onWorld = { [weak self] name in self?.places?.choose(named: name) }
         self.home = home
         let lock = AppLock(device: device)
         self.lock = lock

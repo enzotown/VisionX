@@ -275,6 +275,8 @@ final class HomeMenu {
     var onOpenWebApp: ((String) -> Void)?
     var onLock: (() -> Void)?
     var onRecord: (() -> Void)?
+    var onWorld: ((String) -> Void)?
+    private var page = "home"
     private var openKinds: [WindowKind] = []
     private static let recentKey = "zeroxr.recents"
     private static let network: NWPathMonitor = {
@@ -307,110 +309,65 @@ final class HomeMenu {
     func layout(open: [WindowKind]) {
         openKinds = open
         var b: [ScenePanel.Button] = []
-
-        // Left navigation rail: real app destinations already supported by WindowManager.
-        let nav: [(WindowKind, String)] = [
-            (.home, "house.fill"), (.games, "gamecontroller.fill"),
-            (.browser, "safari.fill"), (.media, "play.rectangle.fill"),
-            (.files, "folder.fill"), (.places, "mountain.2.fill"),
-            (.music, "music.note"), (.settings, "gearshape.fill")
-        ]
-        for (i, item) in nav.enumerated() {
-            b.append(.init(
-                id: item.0 == .home ? "nav:home" : "nav:\(item.0.rawValue)",
-                rect: CGRect(x: 0.025, y: 0.215 + CGFloat(i) * 0.09, width: 0.19, height: 0.08),
-                label: item.0 == .home ? "Home" : item.0.title,
-                icon: item.1, style: .row, accent: item.0 == .home || open.contains(item.0)
-            ))
+        func add(_ id: String, _ label: String, _ icon: String?, _ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat,
+                 _ style: ScenePanel.Button.Style = .row, on: Bool = false) {
+            b.append(.init(id: id, rect: CGRect(x: x, y: y, width: w, height: h), label: label, icon: icon, style: style, accent: on))
         }
-
-        let status = self.status
-        b.append(.init(id: "status", rect: CGRect(x: 0.68, y: 0.06, width: 0.285, height: 0.08), label: status, style: .label))
+        // Left panel: navigation.
+        let nav = [("page:home", "Home", "house.fill"), ("page:library", "Library", "square.grid.2x2.fill"),
+                   ("store:status", "Store · Soon", "bag.fill"), ("nav:media", "Cinema", "film.fill"),
+                   ("page:worlds", "Worlds", "globe.americas.fill"), ("nav:settings", "Settings", "gearshape.fill")]
+        for (i, n) in nav.enumerated() {
+            add(n.0, n.1, n.2, 0.012, 0.3 + CGFloat(i) * 0.11, 0.19, 0.095, on: n.0 == "page:" + page)
+        }
+        // Middle panel: the chosen page.
+        if page == "library" {
+            let apps = [("youtube", "play.rectangle.fill", "YouTube"), ("tiktok", "music.note", "TikTok"), ("discord", "bubble.left.and.bubble.right.fill", "Discord"),
+                        ("wx", "message.fill", "WX Chat"), ("spotify", "waveform", "Spotify"), ("twitch", "video.fill", "Twitch"),
+                        ("roblox", "gamecontroller.fill", "Roblox"), ("netflix", "play.tv.fill", "Netflix"), ("prime", "film.fill", "Prime Video"),
+                        ("instagram", "camera.fill", "Instagram"), ("reddit", "bubble.left.fill", "Reddit"), ("itch", "puzzlepiece.fill", "itch.io")]
+            for (i, app) in apps.enumerated() {
+                add("webapp:" + app.0, app.2, app.1, 0.24 + CGFloat(i % 4) * 0.122, 0.16 + CGFloat(i / 4) * 0.27, 0.11, 0.24, .tile)
+            }
+        } else if page == "worlds" {
+            let worlds = [("mountain-lake-dawn", "Lake Dawn"), ("treehouse-night", "Treehouse"), ("space-station", "Space Station"),
+                          ("japanese-garden-autumn", "Garden"), ("cosy-cafe", "Cosy Café"), ("beach-bungalows-sunset", "Sunset Beach")]
+            for (i, w) in worlds.enumerated() {
+                add("world:" + w.0, w.1, nil, 0.238 + CGFloat(i % 2) * 0.245, 0.15 + CGFloat(i / 2) * 0.245, 0.235, 0.23)
+            }
+            add("nav:places", "All environments", "mountain.2.fill", 0.35, 0.885, 0.26, 0.09)
+        } else {
+            let apps: [WindowKind] = [.games, .browser, .media, .files, .music, .places]
+            for (i, kind) in apps.enumerated() {
+                add("nav:" + kind.rawValue, kind.title, kind.icon, 0.242 + CGFloat(i % 3) * 0.16, 0.16 + CGFloat(i / 3) * 0.32, 0.148, 0.29, .tile, on: open.contains(kind))
+            }
+        }
         let recents = (UserDefaults.standard.stringArray(forKey: Self.recentKey) ?? []).compactMap { WindowKind(rawValue: $0) }
-        for (i, kind) in recents.enumerated() {
-            b.append(.init(id: "recent:\(kind.rawValue)", rect: CGRect(x: 0.235 + CGFloat(i) * 0.143, y: 0.32, width: 0.135, height: 0.075),
-                           label: kind.title, icon: kind.icon, style: .pill))
+        if page == "home" {
+            for (i, kind) in recents.enumerated() {
+                add("recent:" + kind.rawValue, kind.title, kind.icon, 0.242 + CGFloat(i) * 0.16, 0.84, 0.148, 0.095)
+            }
         }
-
-        // Main hero action and a real web-app launcher. Each shortcut opens the
-        // selected service in the existing WebKit browser (not a fake native app).
-        b.append(.init(id: "hero:games", rect: CGRect(x: 0.235, y: 0.205, width: 0.31, height: 0.105),
-                       label: "Explore games", icon: "gamecontroller.fill", style: .pill, accent: true))
-        b.append(.init(id: "store:status", rect: CGRect(x: 0.565, y: 0.205, width: 0.40, height: 0.105),
-                       label: "ZERO STORE  ·  Coming soon", icon: "bag.fill", style: .pill))
-        b.append(.init(id: "section:webapps", rect: CGRect(x: 0.235, y: 0.405, width: 0.42, height: 0.06),
-                       label: "WEB APPS  ·  Open in ZeroXR Browser", style: .label))
-        let webApps: [(String, String, String)] = [
-            ("youtube", "play.rectangle.fill", "YouTube"),
-            ("tiktok", "music.note", "TikTok"),
-            ("discord", "bubble.left.and.bubble.right.fill", "Discord"),
-            ("wx", "message.fill", "WX Chat"),
-            ("spotify", "waveform", "Spotify"),
-            ("twitch", "video.fill", "Twitch"),
-            ("roblox", "gamecontroller.fill", "Roblox"),
-            ("netflix", "play.tv.fill", "Netflix"),
-            ("prime", "film.fill", "Prime Video"),
-            ("instagram", "camera.fill", "Instagram"),
-            ("reddit", "bubble.left.fill", "Reddit"),
-            ("itch", "puzzlepiece.fill", "itch.io")
-        ]
-        for (i, app) in webApps.enumerated() {
-            let col = i % 4
-            let row = i / 4
-            b.append(.init(id: "webapp:\(app.0)",
-                           rect: CGRect(x: 0.235 + CGFloat(col) * 0.108, y: 0.475 + CGFloat(row) * 0.105,
-                                        width: 0.1, height: 0.092),
-                           label: app.2, icon: app.1, style: .tile))
+        // Right panel: quick settings.
+        let status = self.status
+        add("status", status, "wifi", 0.76, 0.22, 0.23, 0.08)
+        add("record", "Record", "record.circle", 0.76, 0.33, 0.074, 0.19, .tile)
+        add("bright:down", "Dim", "sun.min.fill", 0.838, 0.33, 0.074, 0.19, .tile)
+        add("bright:up", "Bright", "sun.max.fill", 0.916, 0.33, 0.074, 0.19, .tile)
+        let quick = [("hand.raised.fill", "Hand tracking"), ("sun.max.fill", "Display"), ("speaker.wave.2.fill", "Audio"), ("slider.horizontal.3", "Performance")]
+        for (i, q) in quick.enumerated() {
+            add("quick:\(i)", q.1, q.0, 0.76, 0.56 + CGFloat(i) * 0.105, 0.23, 0.09)
         }
-
-        // Right-side quick panel: opens the real Settings app; descriptive rows do not pretend
-        // that unsupported hardware toggles or a PCVR connection are already implemented.
-        b.append(.init(id: "section:quick", rect: CGRect(x: 0.68, y: 0.205, width: 0.285, height: 0.06),
-                       label: "QUICK SETTINGS", style: .label))
-        let quick: [(String, String, String)] = [
-            ("wifi", "Wi-Fi", "Device connection"),
-            ("hand.raised.fill", "Hand tracking", "When supported"),
-            ("sun.max.fill", "Display", "Brightness & fit"),
-            ("slider.horizontal.3", "Performance", "Rendering settings")
-        ]
-        for (i, item) in quick.enumerated() {
-            b.append(.init(id: "quick:\(i)", rect: CGRect(x: 0.68, y: 0.275 + CGFloat(i) * 0.08,
-                                                           width: 0.285, height: 0.07),
-                           label: item.1 + "  ·  " + item.2, icon: item.0, style: .row))
-        }
-        let controls = [("bright:down", "Dimmer", "sun.min.fill"), ("bright:up", "Brighter", "sun.max.fill"), ("record", "Record or stop", "record.circle")]
-        for (i, c) in controls.enumerated() {
-            b.append(.init(id: c.0, rect: CGRect(x: 0.68 + CGFloat(i) * 0.0975, y: 0.605, width: 0.09, height: 0.1),
-                           label: c.1, icon: c.2, style: .round, accent: c.0 == "record"))
-        }
-        b.append(.init(id: "quick:settings", rect: CGRect(x: 0.68, y: 0.72, width: 0.285, height: 0.085),
-                       label: "Open all settings", icon: "arrow.up.right", style: .pill, accent: true))
-
-        // Extra ZeroOS destinations: these reuse existing native windows or open a
-        // clearly identified web service through the browser.
-        b.append(.init(id: "section:more", rect: CGRect(x: 0.68, y: 0.815, width: 0.285, height: 0.045),
-                       label: "MORE ZEROOS", style: .label))
-        b.append(.init(id: "more:library", rect: CGRect(x: 0.68, y: 0.865, width: 0.135, height: 0.07),
-                       label: "Library", icon: "square.grid.2x2.fill", style: .pill))
-        b.append(.init(id: "more:worlds", rect: CGRect(x: 0.83, y: 0.865, width: 0.135, height: 0.07),
-                       label: "Worlds", icon: "globe.americas.fill", style: .pill))
-
-        // Bottom dock, mirroring the visual concept while keeping every shortcut connected.
-        let dock: [(WindowKind, String)] = [(.games, "Games"), (.browser, "Browser"), (.media, "Media"),
-                                            (.files, "Files"), (.music, "Music"), (.settings, "Settings")]
-        for (i, item) in dock.enumerated() {
-            b.append(.init(id: "dock:\(item.0.rawValue)",
-                           rect: CGRect(x: 0.235 + CGFloat(i) * 0.12, y: 0.825, width: 0.108, height: 0.105),
-                           label: item.1, icon: item.0.icon, style: .pill, accent: open.contains(item.0)))
-        }
-
-        panel.set(buttons: b, version: "zeroxr-dashboard-v5|\(open.map(\.rawValue).joined())|\(status)|\(recents.map(\.rawValue).joined())")
+        let minute = Int(Date().timeIntervalSince1970 / 60)
+        panel.set(buttons: b, version: "zerohome|\(page)|\(minute)|\(status)|\(open.map(\.rawValue).joined())|\(recents.map(\.rawValue).joined())")
     }
 
     func press(_ id: String) -> Bool {
         if id.hasPrefix("app:"), let kind = WindowKind(rawValue: String(id.dropFirst(4))) { onLaunch?(kind); return true }
         if id.hasPrefix("nav:"), let kind = WindowKind(rawValue: String(id.dropFirst(4))) { onLaunch?(kind); return true }
         if id.hasPrefix("dock:"), let kind = WindowKind(rawValue: String(id.dropFirst(5))) { onLaunch?(kind); return true }
+        if id.hasPrefix("page:") { page = String(id.dropFirst(5)); return false }
+        if id.hasPrefix("world:") { onWorld?(String(id.dropFirst(6))); return false }
         if id.hasPrefix("recent:"), let kind = WindowKind(rawValue: String(id.dropFirst(7))) { onLaunch?(kind); return true }
         if id == "hero:games" { onLaunch?(.games); return true }
         if id == "more:library" { onLaunch?(.games); return true }
@@ -445,6 +402,7 @@ final class HomeMenu {
     }
 
     func render() {
-        panel.render(ButtonsView(size: CGSize(width: 1600, height: 900), buttons: panel.buttons, hovered: panel.hovered, title: "ZeroXR", titleHighlight: false, subtitle: "Powered by ZeroOS", logo: true))
+        let title = page == "library" ? "App Library" : page == "worlds" ? "Worlds" : "Home"
+        panel.render(ZeroHomeView(buttons: panel.buttons, hovered: panel.hovered, title: title, clock: Date()))
     }
 }
