@@ -62,7 +62,15 @@ final class MeshLibrary {
             for s in 0..<steps {
                 let t = Float(s) / Float(steps)
                 let t2 = t * t, t3 = t2 * t
-                let p = 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3)
+                // Split into the four Catmull-Rom terms: the one long sum times out the
+                // Swift type-checker once the module grows ("unable to type-check in
+                // reasonable time"). Summed left to right, as before, so the arithmetic
+                // is bit-for-bit the same.
+                let a: SIMD3<Float> = 2 * p1
+                let b: SIMD3<Float> = (-p0 + p2) * t
+                let c: SIMD3<Float> = (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2
+                let d: SIMD3<Float> = (-p0 + 3 * p1 - 3 * p2 + p3) * t3
+                let p = 0.5 * (((a + b) + c) + d)
                 samples.append((p, r1 + (r2 - r1) * t))
             }
         }
