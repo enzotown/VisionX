@@ -87,11 +87,11 @@ final class ScenePanel {
 /// found the earlier sizes unreadable), so each panel shows few things, large.
 enum PanelStyle {
     static let background = Color(red: 0.025, green: 0.035, blue: 0.075).opacity(0.94)
-    static let glassTop = Color(red: 0.105, green: 0.12, blue: 0.22).opacity(0.94)
-    static let glassBottom = Color(red: 0.035, green: 0.045, blue: 0.095).opacity(0.97)
+    static let glassTop = Color(red: 0.20, green: 0.22, blue: 0.27).opacity(0.90)
+    static let glassBottom = Color(red: 0.08, green: 0.09, blue: 0.12).opacity(0.94)
     static let rim = Color.white.opacity(0.16)
-    static let key = Color.white.opacity(0.075)
-    static let keyHover = Color(red: 0.38, green: 0.43, blue: 1.0).opacity(0.72)
+    static let key = Color.white.opacity(0.11)
+    static let keyHover = Color.white.opacity(0.30)
     static let text = Color.white
     static let dim = Color.white.opacity(0.58)
     static let accent = Color(red: 0.43, green: 0.57, blue: 1.0)
@@ -103,16 +103,16 @@ enum PanelStyle {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
             .fill(LinearGradient(colors: [glassTop, glassBottom], startPoint: .topLeading, endPoint: .bottomTrailing))
             .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .strokeBorder(LinearGradient(colors: [Color(red: 0.48, green: 0.55, blue: 1).opacity(0.42), Color.white.opacity(0.07)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 2))
+                .strokeBorder(LinearGradient(colors: [Color.white.opacity(0.45), Color.white.opacity(0.05), Color.white.opacity(0.18)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 2))
     }
 
     /// A control's fill and ring: raised glass, lit pink when hovered.
     static func control(hovered: Bool, radius: CGFloat, accent: Bool = false) -> some View {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(hovered ? keyHover : (accent ? Color.white.opacity(0.22) : key))
+            .fill(hovered ? keyHover : (accent ? Color(red: 0.24, green: 0.46, blue: 0.95) : key))
             .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
                 .strokeBorder(hovered ? Color.white.opacity(0.7) : Color.white.opacity(0.16), lineWidth: hovered ? 4 : 2))
-            .shadow(color: hovered ? pink.opacity(0.6) : .clear, radius: 24)
+            .shadow(color: hovered ? Color.white.opacity(0.35) : .clear, radius: 22)
     }
 }
 
@@ -264,6 +264,19 @@ struct ButtonBody: View {
                 .overlay(Circle().strokeBorder(Color.white.opacity(hovered ? 0.72 : 0.18), lineWidth: hovered ? 4 : 2))
                 .overlay(icon(size: d * 0.42).foregroundStyle(.white).opacity(hovered ? 1 : 0.82))
                 .shadow(color: hovered ? PanelStyle.accent.opacity(0.55) : .clear, radius: 18)
+                .frame(width: d, height: d)
+        case .round where ["close", "minimize", "larger"].contains(button.id):
+            // XR window controls: large glowing orbs with their icon always visible.
+            let d = min(rect.width, h) * 0.88
+            let color = button.id == "close" ? Color(red: 1.0, green: 0.35, blue: 0.37)
+                : button.id == "minimize" ? Color(red: 1.0, green: 0.76, blue: 0.22)
+                : Color(red: 0.24, green: 0.84, blue: 0.46)
+            Circle()
+                .fill(color.gradient)
+                .overlay(Circle().strokeBorder(Color.white.opacity(hovered ? 0.95 : 0.35), lineWidth: hovered ? 5 : 2))
+                .overlay(icon(size: d * 0.42).foregroundStyle(Color.black.opacity(0.7)))
+                .shadow(color: color.opacity(hovered ? 0.8 : 0.25), radius: hovered ? 22 : 10)
+                .scaleEffect(hovered ? 1.08 : 1)
                 .frame(width: d, height: d)
         case .round:
             PanelStyle.control(hovered: hovered, radius: min(rect.width, h) / 2, accent: button.accent)
