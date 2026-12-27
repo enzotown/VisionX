@@ -1,6 +1,7 @@
 import Metal
 import simd
 import SwiftUI
+import Network
 
 /// The kinds of window the app opens; each app is one, and several can be open at once.
 enum WindowKind: String, CaseIterable, Sendable {
@@ -275,9 +276,31 @@ final class HomeMenu {
     var onLock: (() -> Void)?
     var onRecord: (() -> Void)?
     private var openKinds: [WindowKind] = []
+    private static let recentKey = "zeroxr.recents"
+    private static let network: NWPathMonitor = {
+        let monitor = NWPathMonitor()
+        monitor.start(queue: .global(qos: .utility))
+        return monitor
+    }()
+
+    /// The last three apps opened, newest first.
+    static func remember(_ kind: WindowKind) {
+        guard kind != .home else { return }
+        let old = UserDefaults.standard.stringArray(forKey: recentKey) ?? []
+        let new = [kind.rawValue] + old.filter { $0 != kind.rawValue }
+        UserDefaults.standard.set(Array(new.prefix(3)), forKey: recentKey)
+    }
+
+    private var status: String {
+        let path = Self.network.currentPath
+        let link = path.status != .satisfied ? "Offline" : path.usesInterfaceType(.wifi) ? "Wi-Fi" : path.usesInterfaceType(.cellular) ? "Cellular" : "Online"
+        let level = UIDevice.current.batteryLevel
+        return level < 0 ? link : "\(link)  ·  \(Int((level * 100).rounded()))%"
+    }
 
     init(device: MTLDevice) {
         panel = ScenePanel(device: device, pixelWidth: 1600, pixelHeight: 900)
+        UIDevice.current.isBatteryMonitoringEnabled = true
         layout(open: [])
     }
 
@@ -299,6 +322,14 @@ final class HomeMenu {
                 label: item.0 == .home ? "Home" : item.0.title,
                 icon: item.1, style: .row, accent: item.0 == .home || open.contains(item.0)
             ))
+        }
+
+        let status = self.status
+        b.append(.init(id: "status", rect: CGRect(x: 0.68, y: 0.06, width: 0.285, height: 0.08), label: status, style: .label))
+        let recents = (UserDefaults.standard.stringArray(forKey: Self.recentKey) ?? []).compactMap { WindowKind(rawValue: $0) }
+        for (i, kind) in recents.enumerated() {
+            b.append(.init(id: "recent:\(kind.rawValue)", rect: CGRect(x: 0.235 + CGFloat(i) * 0.143, y: 0.32, width: 0.135, height: 0.075),
+                           label: kind.title, icon: kind.icon, style: .pill))
         }
 
         // Main hero action and a real web-app launcher. Each shortcut opens the
@@ -373,13 +404,14 @@ final class HomeMenu {
                            label: item.1, icon: item.0.icon, style: .pill, accent: open.contains(item.0)))
         }
 
-        panel.set(buttons: b, version: "zeroxr-dashboard-v4|\(open.map(\.rawValue).joined())")
+        panel.set(buttons: b, version: "zeroxr-dashboard-v5|\(open.map(\.rawValue).joined())|\(status)|\(recents.map(\.rawValue).joined())")
     }
 
     func press(_ id: String) -> Bool {
         if id.hasPrefix("app:"), let kind = WindowKind(rawValue: String(id.dropFirst(4))) { onLaunch?(kind); return true }
         if id.hasPrefix("nav:"), let kind = WindowKind(rawValue: String(id.dropFirst(4))) { onLaunch?(kind); return true }
         if id.hasPrefix("dock:"), let kind = WindowKind(rawValue: String(id.dropFirst(5))) { onLaunch?(kind); return true }
+        if id.hasPrefix("recent:"), let kind = WindowKind(rawValue: String(id.dropFirst(7))) { onLaunch?(kind); return true }
         if id == "hero:games" { onLaunch?(.games); return true }
         if id == "more:library" { onLaunch?(.games); return true }
         if id == "more:worlds" { onLaunch?(.places); return true }

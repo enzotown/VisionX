@@ -305,6 +305,7 @@ final class Renderer {
     /// Opens an app as a window (several can be open at once).
     func launch(_ kind: WindowKind) {
         guard let windows else { return }
+        HomeMenu.remember(kind)
         let aspect: Float
         switch kind {
         case .browser: aspect = 1280.0 / 800.0
