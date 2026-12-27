@@ -87,11 +87,11 @@ final class ScenePanel {
 /// found the earlier sizes unreadable), so each panel shows few things, large.
 enum PanelStyle {
     static let background = Color(red: 0.025, green: 0.035, blue: 0.075).opacity(0.94)
-    static let glassTop = Color(red: 0.20, green: 0.22, blue: 0.27).opacity(0.90)
-    static let glassBottom = Color(red: 0.08, green: 0.09, blue: 0.12).opacity(0.94)
+    static let glassTop = Color(red: 0.23, green: 0.23, blue: 0.24).opacity(0.94)
+    static let glassBottom = Color(red: 0.14, green: 0.14, blue: 0.15).opacity(0.96)
     static let rim = Color.white.opacity(0.16)
-    static let key = Color.white.opacity(0.11)
-    static let keyHover = Color.white.opacity(0.30)
+    static let key = Color(red: 0.0, green: 0.40, blue: 0.75)
+    static let keyHover = Color(red: 0.16, green: 0.57, blue: 0.96)
     static let text = Color.white
     static let dim = Color.white.opacity(0.58)
     static let accent = Color(red: 0.43, green: 0.57, blue: 1.0)
@@ -109,7 +109,7 @@ enum PanelStyle {
     /// A control's fill and ring: raised glass, lit pink when hovered.
     static func control(hovered: Bool, radius: CGFloat, accent: Bool = false) -> some View {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(hovered ? keyHover : (accent ? Color(red: 0.24, green: 0.46, blue: 0.95) : key))
+            .fill(hovered ? keyHover : (accent ? keyHover : key))
             .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
                 .strokeBorder(hovered ? Color.white.opacity(0.7) : Color.white.opacity(0.16), lineWidth: hovered ? 4 : 2))
             .shadow(color: hovered ? Color.white.opacity(0.35) : .clear, radius: 22)
@@ -193,11 +193,7 @@ struct ButtonBody: View {
 
     @ViewBuilder private func icon(size: CGFloat) -> some View {
         if let icon = button.icon {
-            if isSymbol {
-                Image(systemName: icon).font(.system(size: size, weight: .medium)).foregroundStyle(PanelStyle.text)
-            } else {
-                Text(icon).font(.system(size: size * 1.05))
-            }
+            ZeroIcon(name: icon, size: size).foregroundStyle(PanelStyle.text)
         }
     }
 

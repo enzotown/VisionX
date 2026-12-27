@@ -49,7 +49,7 @@ struct ZeroHomeView: View {
     @ViewBuilder private func item(_ button: ScenePanel.Button, _ r: CGRect) -> some View {
         let lit = hovered == button.id
         let shape = RoundedRectangle(cornerRadius: min(20, r.height * 0.25), style: .continuous)
-        let fill = button.accent || lit ? Color(red: 0.24, green: 0.46, blue: 0.95) : Color.white.opacity(0.09)
+        let fill = button.accent || lit ? Color(red: 0.16, green: 0.57, blue: 0.96) : Color(red: 0.0, green: 0.40, blue: 0.75)
         if button.id.hasPrefix("world:") {
             ZStack(alignment: .bottomLeading) {
                 if let image = Self.world(String(button.id.dropFirst(6))) {
@@ -61,14 +61,14 @@ struct ZeroHomeView: View {
             .clipShape(shape).overlay(shape.strokeBorder(Color.white.opacity(lit ? 1 : 0.2), lineWidth: lit ? 6 : 2))
         } else if button.style == .tile {
             VStack(spacing: 10) {
-                Image(systemName: button.icon ?? "app").font(.system(size: r.height * 0.3, weight: .semibold))
+                ZeroIcon(name: button.icon ?? "square.grid.2x2.fill", size: r.height * 0.3)
                 Text(button.label).font(.system(size: 36, weight: .semibold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
             }
             .padding(8).frame(width: r.width, height: r.height)
             .background(fill, in: shape).overlay(shape.strokeBorder(Color.white.opacity(0.2), lineWidth: 2))
         } else {
             HStack(spacing: 16) {
-                if let icon = button.icon { Image(systemName: icon).font(.system(size: 36)).frame(width: 46) }
+                if let icon = button.icon { ZeroIcon(name: icon, size: 36).frame(width: 46) }
                 Text(button.label).font(.system(size: 40, weight: .medium, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
                 Spacer(minLength: 0)
             }

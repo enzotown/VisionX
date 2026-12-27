@@ -60,6 +60,8 @@ private struct WelcomeScreen: View {
             .ignoresSafeArea()
 
             VStack(spacing: 18) {
+                Image("ZeroLogo").resizable().frame(width: 72, height: 72)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 Text("hello")
                     .font(.custom("SnellRoundhand-Black", size: 112))
                     .padding(.horizontal, 24)
