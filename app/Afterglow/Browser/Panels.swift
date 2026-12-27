@@ -139,11 +139,8 @@ struct ButtonsView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             if questStyle {
-                RoundedRectangle(cornerRadius: 38, style: .continuous)
-                    .fill(Color(red: 0.96, green: 0.97, blue: 0.99))
-                    .overlay(RoundedRectangle(cornerRadius: 38, style: .continuous)
-                        .strokeBorder(Color.black.opacity(0.08), lineWidth: 2))
-                    .shadow(color: .black.opacity(0.12), radius: 24, y: 10)
+                PanelStyle.glass(radius: 72)
+                    .shadow(color: .black.opacity(0.35), radius: 30, y: 14)
             } else if !transparent {
                 ZStack {
                     PanelStyle.glass(radius: 46)
@@ -155,7 +152,7 @@ struct ButtonsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
                         .font(.system(size: 84, weight: .semibold, design: PanelStyle.font))
-                        .foregroundStyle(questStyle ? Color(red: 0.10, green: 0.12, blue: 0.17) : (titleHighlight ? PanelStyle.accent : PanelStyle.text))
+                        .foregroundStyle(titleHighlight ? PanelStyle.accent : PanelStyle.text)
                         .lineLimit(1)
                     if let subtitle {
                         Text(subtitle).font(.system(size: 42, weight: .regular, design: PanelStyle.font)).foregroundStyle(questStyle ? Color.black.opacity(0.52) : PanelStyle.dim).lineLimit(1)
@@ -221,25 +218,24 @@ struct ButtonBody: View {
                     .foregroundStyle(PanelStyle.text).minimumScaleFactor(0.5).lineLimit(1).padding(6))
         case .tile:
             if questStyle {
-                VStack(spacing: 10) {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(tileColor)
-                        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.7), lineWidth: 2))
-                        .overlay(icon(size: min(rect.width, h) * 0.34)
-                            .foregroundStyle(.white))
+                let d = min(rect.width * 0.82, h * 0.68)
+                VStack(spacing: h * 0.06) {
+                    Circle()
+                        .fill(tileColor.gradient)
+                        .overlay(Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.75), .white.opacity(0.1)], startPoint: .top, endPoint: .bottom), lineWidth: hovered ? 6 : 3))
+                        .overlay(icon(size: d * 0.44).foregroundStyle(.white))
                         .overlay(alignment: .topTrailing) {
-                            if button.accent {
-                                Circle().fill(Color(red: 0.18, green: 0.55, blue: 0.96))
-                                    .frame(width: 18, height: 18).padding(12)
-                            }
+                            if button.accent { Circle().fill(.cyan).frame(width: 18, height: 18).padding(8) }
                         }
+                        .frame(width: d, height: d)
+                        .shadow(color: hovered ? .white.opacity(0.45) : .black.opacity(0.35), radius: hovered ? 24 : 12, y: hovered ? 0 : 8)
+                        .scaleEffect(hovered ? 1.1 : 1)
                     Text(button.label)
                         .font(.system(size: max(42, min(h * 0.15, 62)), weight: .semibold, design: .rounded))
-                        .foregroundStyle(Color(red: 0.15, green: 0.17, blue: 0.21))
+                        .foregroundStyle(PanelStyle.text)
                         .minimumScaleFactor(0.55).lineLimit(1)
                 }
-                .padding(.horizontal, 4)
+                .frame(width: rect.width, height: h)
             } else {
                 PanelStyle.control(hovered: hovered, radius: min(44, h * 0.16), accent: button.accent)
                     .overlay(VStack(spacing: h * 0.06) {
@@ -260,10 +256,9 @@ struct ButtonBody: View {
         case .round where button.light > 0:
             let d = min(rect.width, h)
             Circle()
-                .fill(LinearGradient(colors: [Color(red: 0.22, green: 0.25, blue: 0.43), Color(red: 0.09, green: 0.11, blue: 0.22)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                .overlay(Circle().strokeBorder(Color.white.opacity(hovered ? 0.72 : 0.18), lineWidth: hovered ? 4 : 2))
-                .overlay(icon(size: d * 0.42).foregroundStyle(.white).opacity(hovered ? 1 : 0.82))
-                .shadow(color: hovered ? PanelStyle.accent.opacity(0.55) : .clear, radius: 18)
+                .fill(hovered || button.accent ? Color(red: 0.24, green: 0.46, blue: 0.95) : Color.white.opacity(0.06))
+                .overlay(icon(size: d * 0.46).foregroundStyle(.white))
+                .scaleEffect(hovered ? 1.08 : 1)
                 .frame(width: d, height: d)
         case .round where ["close", "minimize", "larger"].contains(button.id):
             // XR window controls: large glowing orbs with their icon always visible.

@@ -273,6 +273,7 @@ final class HomeMenu {
     var onLaunch: ((WindowKind) -> Void)?
     var onOpenWebApp: ((String) -> Void)?
     var onLock: (() -> Void)?
+    var onRecord: (() -> Void)?
     private var openKinds: [WindowKind] = []
 
     init(device: MTLDevice) {
@@ -339,9 +340,14 @@ final class HomeMenu {
             ("slider.horizontal.3", "Performance", "Rendering settings")
         ]
         for (i, item) in quick.enumerated() {
-            b.append(.init(id: "quick:\(i)", rect: CGRect(x: 0.68, y: 0.285 + CGFloat(i) * 0.105,
-                                                           width: 0.285, height: 0.085),
+            b.append(.init(id: "quick:\(i)", rect: CGRect(x: 0.68, y: 0.275 + CGFloat(i) * 0.08,
+                                                           width: 0.285, height: 0.07),
                            label: item.1 + "  ·  " + item.2, icon: item.0, style: .row))
+        }
+        let controls = [("bright:down", "Dimmer", "sun.min.fill"), ("bright:up", "Brighter", "sun.max.fill"), ("record", "Record or stop", "record.circle")]
+        for (i, c) in controls.enumerated() {
+            b.append(.init(id: c.0, rect: CGRect(x: 0.68 + CGFloat(i) * 0.0975, y: 0.605, width: 0.09, height: 0.1),
+                           label: c.1, icon: c.2, style: .round, accent: c.0 == "record"))
         }
         b.append(.init(id: "quick:settings", rect: CGRect(x: 0.68, y: 0.72, width: 0.285, height: 0.085),
                        label: "Open all settings", icon: "arrow.up.right", style: .pill, accent: true))
@@ -364,7 +370,7 @@ final class HomeMenu {
                            label: item.1, icon: item.0.icon, style: .pill, accent: open.contains(item.0)))
         }
 
-        panel.set(buttons: b, version: "zeroxr-dashboard-v2|\(open.map(\.rawValue).joined())")
+        panel.set(buttons: b, version: "zeroxr-dashboard-v3|\(open.map(\.rawValue).joined())")
     }
 
     func press(_ id: String) -> Bool {
@@ -393,6 +399,12 @@ final class HomeMenu {
         }
         if id == "quick:settings" || id.hasPrefix("quick:") { onLaunch?(.settings); return true }
         if id == "lock" { onLock?(); return true }
+        if id == "record" { onRecord?(); return false }
+        if id == "bright:down" || id == "bright:up" {
+            let screen = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.screen }.first
+            if let screen { screen.brightness = min(1, max(0.1, screen.brightness + (id == "bright:up" ? 0.1 : -0.1))) }
+            return false
+        }
         return id == "close"
     }
 

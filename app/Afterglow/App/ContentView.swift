@@ -47,6 +47,8 @@ struct ContentView: View {
 
 private struct WelcomeScreen: View {
     let onGetStarted: () -> Void
+    @State private var written = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
@@ -58,10 +60,14 @@ private struct WelcomeScreen: View {
             .ignoresSafeArea()
 
             VStack(spacing: 18) {
-                Text("Hello.")
-                    .font(.system(size: 76, weight: .semibold, design: .default))
-                    .tracking(-3.5)
-                    .foregroundStyle(.white)
+                Text("hello")
+                    .font(.custom("SnellRoundhand-Black", size: 112))
+                    .padding(.horizontal, 24)
+                    .foregroundStyle(LinearGradient(colors: [.cyan, .white, .purple], startPoint: .leading, endPoint: .trailing))
+                    .mask(alignment: .leading) {
+                        Rectangle().scaleEffect(x: written || reduceMotion ? 1 : 0, anchor: .leading)
+                    }
+                    .onAppear { withAnimation(.easeInOut(duration: 1.8)) { written = true } }
                     .accessibilityAddTraits(.isHeader)
 
                 Text("Welcome to ZeroXR")

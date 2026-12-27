@@ -60,7 +60,8 @@ final class PlacesApp {
     /// Back to the place chosen last time. A file or library photo waits for the scan.
     func restoreSaved() {
         night = UserDefaults.standard.bool(forKey: Self.savedNightKey)
-        guard let saved = UserDefaults.standard.string(forKey: Self.savedKey) else { return }
+        // First launch opens inside a bundled 360 scene; a later choice is remembered.
+        let saved = UserDefaults.standard.string(forKey: Self.savedKey) ?? "file:mountain-lake-dawn.jpg"
         log("[Places] Bringing back the last place")
         if saved == "room" { restoring = true; _ = press("room"); restoring = false }
         else if saved != "synth" { pendingSaved = saved; applyPendingSaved() }

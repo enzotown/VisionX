@@ -251,6 +251,7 @@ final class Renderer {
             self.browser?.go(url)
         }
         home.onLock = { [weak self] in self?.lock?.lock(reason: "the menu") }
+        home.onRecord = { [weak self] in self?.toggleRecording(eye: 0) }
         self.home = home
         let lock = AppLock(device: device)
         self.lock = lock
