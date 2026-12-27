@@ -295,9 +295,9 @@ final class HomeMenu {
         for (i, item) in nav.enumerated() {
             b.append(.init(
                 id: item.0 == .home ? "nav:home" : "nav:\(item.0.rawValue)",
-                rect: CGRect(x: 0.025, y: 0.205 + CGFloat(i) * 0.083, width: 0.175, height: 0.071),
+                rect: CGRect(x: 0.025, y: 0.215 + CGFloat(i) * 0.09, width: 0.19, height: 0.08),
                 label: item.0 == .home ? "Home" : item.0.title,
-                icon: item.1, style: .pill, accent: item.0 == .home || open.contains(item.0)
+                icon: item.1, style: .row, accent: item.0 == .home || open.contains(item.0)
             ))
         }
 
@@ -318,14 +318,17 @@ final class HomeMenu {
             ("twitch", "video.fill", "Twitch"),
             ("roblox", "gamecontroller.fill", "Roblox"),
             ("netflix", "play.tv.fill", "Netflix"),
-            ("prime", "film.fill", "Prime Video")
+            ("prime", "film.fill", "Prime Video"),
+            ("instagram", "camera.fill", "Instagram"),
+            ("reddit", "bubble.left.fill", "Reddit"),
+            ("itch", "puzzlepiece.fill", "itch.io")
         ]
         for (i, app) in webApps.enumerated() {
-            let col = i % 3
-            let row = i / 3
+            let col = i % 4
+            let row = i / 4
             b.append(.init(id: "webapp:\(app.0)",
-                           rect: CGRect(x: 0.235 + CGFloat(col) * 0.143, y: 0.475 + CGFloat(row) * 0.105,
-                                        width: 0.132, height: 0.092),
+                           rect: CGRect(x: 0.235 + CGFloat(col) * 0.108, y: 0.475 + CGFloat(row) * 0.105,
+                                        width: 0.1, height: 0.092),
                            label: app.2, icon: app.1, style: .tile))
         }
 
@@ -370,7 +373,7 @@ final class HomeMenu {
                            label: item.1, icon: item.0.icon, style: .pill, accent: open.contains(item.0)))
         }
 
-        panel.set(buttons: b, version: "zeroxr-dashboard-v3|\(open.map(\.rawValue).joined())")
+        panel.set(buttons: b, version: "zeroxr-dashboard-v4|\(open.map(\.rawValue).joined())")
     }
 
     func press(_ id: String) -> Bool {
@@ -393,6 +396,7 @@ final class HomeMenu {
                 "netflix": "https://www.netflix.com/",
                 "prime": "https://www.primevideo.com/",
                 "reddit": "https://www.reddit.com/",
+                "instagram": "https://www.instagram.com/",
                 "itch": "https://itch.io/games"
             ]
             if let url = urls[app] { onOpenWebApp?(url); return true }
@@ -409,6 +413,6 @@ final class HomeMenu {
     }
 
     func render() {
-        panel.render(ButtonsView(size: CGSize(width: 1600, height: 900), buttons: panel.buttons, hovered: panel.hovered, title: "Hello. Welcome to ZeroXR", titleHighlight: true, subtitle: "Explore. Play. Create.  •  Powered by ZeroOS"))
+        panel.render(ButtonsView(size: CGSize(width: 1600, height: 900), buttons: panel.buttons, hovered: panel.hovered, title: "ZeroXR", titleHighlight: false, subtitle: "Powered by ZeroOS", logo: true))
     }
 }

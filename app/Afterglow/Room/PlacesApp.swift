@@ -143,8 +143,8 @@ final class PlacesApp {
         let all = tiles
         let shown = all.dropFirst(page * Self.perPage).prefix(Self.perPage)
         for (i, tile) in shown.enumerated() {
-            let col = i % 4, row = i / 4
-            b.append(.init(id: tile.id, rect: CGRect(x: 0.03 + CGFloat(col) * 0.2375, y: 0.19 + CGFloat(row) * 0.345, width: 0.2275, height: 0.33),
+            let col = i % 3, row = i / 3
+            b.append(.init(id: tile.id, rect: CGRect(x: 0.03 + CGFloat(col) * 0.315, y: 0.19 + CGFloat(row) * 0.345, width: 0.31, height: 0.33),
                            label: tile.label, wide: true, style: .tile, accent: tile.on))
         }
         let pages = max(1, (all.count + Self.perPage - 1) / Self.perPage)
@@ -155,7 +155,7 @@ final class PlacesApp {
         panel.set(buttons: b, version: "places|\(choice)|\(night)|\(panoramas.count)|\(libraryItems.count)|\(page)|\(thumbnails.count)")
     }
 
-    static let perPage = 8
+    static let perPage = 6
     struct Tile { var id: String; var label: String; var on: Bool; var image: UIImage? }
     private var thumbnails: [String: UIImage] = [:]
     /// Every selectable picture, bundled first, then the user's files, then the library's.

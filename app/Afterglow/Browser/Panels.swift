@@ -135,6 +135,7 @@ struct ButtonsView: View {
     var subtitle: String? = nil
     var transparent = false
     var questStyle = false
+    var logo = false
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -158,8 +159,14 @@ struct ButtonsView: View {
                         Text(subtitle).font(.system(size: 42, weight: .regular, design: PanelStyle.font)).foregroundStyle(questStyle ? Color.black.opacity(0.52) : PanelStyle.dim).lineLimit(1)
                     }
                 }
-                .padding(.horizontal, 48)
+                .padding(.leading, logo ? 200 : 48)
+                .padding(.trailing, 48)
                 .padding(.top, 24)
+            }
+            if logo {
+                Image("ZeroLogo").resizable().frame(width: 130, height: 130)
+                    .clipShape(Circle()).overlay(Circle().strokeBorder(Color.white.opacity(0.3), lineWidth: 2))
+                    .padding(.leading, 48).padding(.top, 28)
             }
             ForEach(buttons, id: \.id) { button in
                 let r = CGRect(x: button.rect.minX * size.width, y: button.rect.minY * size.height,
@@ -281,10 +288,10 @@ struct ButtonBody: View {
                     else { Text(button.label).font(.system(size: max(60, min(h * 0.48, 90)), weight: .medium, design: PanelStyle.font)).foregroundStyle(PanelStyle.text).minimumScaleFactor(0.5).lineLimit(1) }
                 })
         case .row:
-            PanelStyle.control(hovered: hovered, radius: min(30, h * 0.3))
+            PanelStyle.control(hovered: hovered, radius: min(30, h * 0.3), accent: button.accent && button.value == nil)
                 .overlay(HStack {
                     icon(size: h * 0.42)
-                    Text(button.label).font(.system(size: max(60, min(h * 0.46, 78)), weight: .medium, design: PanelStyle.font)).foregroundStyle(PanelStyle.text).lineLimit(1)
+                    Text(button.label).font(.system(size: max(60, min(h * 0.46, 78)), weight: .medium, design: PanelStyle.font)).foregroundStyle(PanelStyle.text).minimumScaleFactor(0.5).lineLimit(1)
                     Spacer(minLength: 12)
                     if let value = button.value {
                         Text(value).font(.system(size: max(60, min(h * 0.46, 78)), weight: .regular, design: PanelStyle.font)).foregroundStyle(button.accent ? PanelStyle.accent : PanelStyle.dim).lineLimit(1)
