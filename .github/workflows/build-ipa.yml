@@ -86,7 +86,5 @@ jobs:
           else
             gh release create "$TAG" ZeroXR-unsigned.ipa --repo "$GITHUB_REPOSITORY" \
               --title "ZeroXR ${VERSION} (build ${BUILD}) — unsigned IPA" \
-              --notes "Unsigned iOS archive of ZeroXR (arm64, iOS 26.0+), built from enzotown/VisionX @ ${GITHUB_SHA}.
-
-UNSIGNED: no code signature, no provisioning profile. It will not install on a stock iPhone until it is signed with an Apple certificate and a provisioning profile for com.wemiller.afterglow."
+              --notes "Unsigned iOS archive of ZeroXR (arm64, iOS 26.0+), built from enzotown/VisionX @ ${GITHUB_SHA}. UNSIGNED: no code signature and no provisioning profile, so it will not install on a stock iPhone until it is signed with an Apple certificate and a provisioning profile for com.wemiller.afterglow."
           fi
