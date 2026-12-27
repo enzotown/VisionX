@@ -136,6 +136,7 @@ struct ButtonsView: View {
     var transparent = false
     var questStyle = false
     var logo = false
+    var dock = false
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -168,7 +169,23 @@ struct ButtonsView: View {
                     .clipShape(Circle()).overlay(Circle().strokeBorder(Color.white.opacity(0.3), lineWidth: 2))
                     .padding(.leading, 48).padding(.top, 28)
             }
-            ForEach(buttons, id: \.id) { button in
+            if dock {
+                Capsule().fill(PanelStyle.glassTop).frame(width: size.width, height: size.height * 0.7)
+                    .position(x: size.width / 2, y: size.height * 0.37)
+                Capsule().fill(Color.white.opacity(0.9)).frame(width: size.width * 0.18, height: 16)
+                    .position(x: size.width / 2, y: size.height * 0.88)
+                ForEach(buttons, id: \.id) { button in
+                    let lit = hovered == button.id
+                    let w = button.rect.width * size.width, h = button.rect.height * size.height
+                    ZeroIcon(name: button.icon ?? "circle.fill", size: h * 0.42)
+                        .foregroundStyle(Color.white)
+                        .frame(width: w * 0.94, height: h)
+                        .background(button.accent ? Color(red: 0.16, green: 0.45, blue: 0.9) : Color.white.opacity(lit ? 0.22 : 0),
+                                    in: RoundedRectangle(cornerRadius: h * 0.35, style: .continuous))
+                        .position(x: button.rect.midX * size.width, y: button.rect.midY * size.height)
+                }
+            }
+            ForEach(dock ? [] : buttons, id: \.id) { button in
                 let r = CGRect(x: button.rect.minX * size.width, y: button.rect.minY * size.height,
                                width: button.rect.width * size.width, height: button.rect.height * size.height).insetBy(dx: 6, dy: 6)
                 ButtonBody(button: button, rect: r, hovered: hovered == button.id, questStyle: questStyle)

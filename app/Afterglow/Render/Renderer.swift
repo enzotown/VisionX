@@ -265,6 +265,10 @@ final class Renderer {
         let toolbar = Toolbar(device: device, settings: settings)
         toolbar.onLaunch = { [weak self] app in self?.launch(app) }
         toolbar.onMore = { [weak self] in self?.launch(WindowKind.home) }
+        toolbar.onPage = { [weak self] page in
+            self?.launch(WindowKind.home)
+            _ = self?.home?.press("page:" + page)
+        }
         toolbar.onRestore = { [weak self] kind in self?.launch(kind) }
         toolbar.onMusic = { [weak self] action in
             guard let self else { return }

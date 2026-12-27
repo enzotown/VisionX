@@ -1,6 +1,7 @@
 import Metal
 import simd
 import Foundation
+import UIKit
 
 /// The apps the toolbar launches. Recently opened ones come first on it.
 enum AppKind: String, CaseIterable, Codable, Sendable {
@@ -44,6 +45,7 @@ final class Toolbar {
     var onCloseApp: (() -> Void)?
     var onRecord: ((Int) -> Void)?
     var onMore: (() -> Void)?
+    var onPage: ((String) -> Void)?
     /// The minimized windows, shown on the dock as chips that bring them back.
     var minimized: [WindowKind] = [] { didSet { if minimized != oldValue { layout() } } }
     var onRestore: ((WindowKind) -> Void)?
@@ -57,7 +59,7 @@ final class Toolbar {
     init(device: MTLDevice, settings: Settings) {
         self.settings = settings
         panel = ScenePanel(device: device, pixelWidth: 1600, pixelHeight: 320)
-        panel.pane.widthMeters = 1.5
+        panel.pane.widthMeters = 1.15
         tray = ScenePanel(device: device, pixelWidth: 1600, pixelHeight: 200)
         tray.pane.widthMeters = 1.3
         menu = ScenePanel(device: device, pixelWidth: 400, pixelHeight: 400)
@@ -136,23 +138,24 @@ final class Toolbar {
     var trayShown: Bool { dockShown && (!minimized.isEmpty || musicPlaying != nil) }
 
     func layout() {
-        // The dock: six large tiles, an icon over a word each.
+        // The dock: an icon-only pill. Home, Library, Hands, Brightness, Video and Files, then
+        // the Room/Scene, Recentre, Record and Settings buttons.
         var buttons: [ScenePanel.Button] = []
-        let tiles: [(String, String, String)] = [
-            ("more", "square.grid.2x2.fill", String(localized: "Apps")),
-            ("toggle:passthrough", settings.passthrough ? "eye.fill" : "sparkles", settings.passthrough ? String(localized: "Room") : String(localized: "Scene")),
-            ("toggle:hands", settings.showHandsLive ? "hand.raised.fill" : "hand.raised.slash", String(localized: "Hands")),
-            ("recentre", "scope", String(localized: "Recentre")),
-            ("record:0", isRecording() ? "stop.circle.fill" : "record.circle", isRecording() ? String(localized: "Stop") : String(localized: "Record")),
-            ("app:settings", "gearshape.fill", String(localized: "Settings")),
+        let items: [(String, String, String, Bool)] = [
+            ("more", "house.fill", "Home", false),
+            ("dock:library", "square.grid.2x2.fill", "Library", false),
+            ("toggle:hands", settings.showHandsLive ? "hand.raised.fill" : "hand.raised.slash", "Hands", settings.showHandsLive),
+            ("dock:brightness", "sun.max.fill", "Brightness", false),
+            ("dock:video", "play.rectangle.fill", "Video", false),
+            ("dock:files", "photo.on.rectangle", "Files", false),
+            ("toggle:passthrough", settings.passthrough ? "eye.fill" : "mountain.2.fill", "Room or scene", settings.passthrough),
+            ("recentre", "scope", "Recentre", false),
+            ("record:0", isRecording() ? "stop.circle.fill" : "record.circle", "Record", isRecording()),
+            ("app:settings", "slider.horizontal.3", "Settings", false),
         ]
-        let gap: CGFloat = 0.008
-        let w = (1 - gap * CGFloat(tiles.count - 1)) / CGFloat(tiles.count)
-        var x: CGFloat = 0
-        for (id, icon, label) in tiles {
-            buttons.append(.init(id: id, rect: CGRect(x: x, y: 0.06, width: w, height: 0.88), label: label, wide: true, icon: icon, style: .tile,
-                                 accent: id == "toggle:passthrough" && settings.passthrough || id == "record:0" && isRecording()))
-            x += w + gap
+        for (i, item) in items.enumerated() {
+            buttons.append(.init(id: item.0, rect: CGRect(x: 0.02 + CGFloat(i) * 0.096, y: 0.12, width: 0.092, height: 0.5),
+                                 label: item.2, icon: item.1, style: .round, accent: item.3))
         }
         // The tray: a pill per minimized window, then the music's three controls, each a fixed
         // size from the left, so a crowded tray stays readable (up to six windows).
@@ -191,7 +194,15 @@ final class Toolbar {
         case "record:0": onRecord?(0)
         case "record:1": onRecord?(1)
         case "recentre": onRecentre?()
-        case "more": if let onMore { onMore() } else { menuOpen = true }
+        case "more": onPage?("home")
+        case "dock:library": onPage?("library")
+        case "dock:video": onRestore?(.media)
+        case "dock:files": onRestore?(.files)
+        case "dock:brightness":
+            // One button steps up, then wraps round to dim.
+            if let screen = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.screen }).first {
+                screen.brightness = screen.brightness > 0.9 ? 0.3 : min(1, screen.brightness + 0.2)
+            }
         case "closemenu": menuOpen = false
         case "closeapp": onCloseApp?(); menuOpen = false
         case "minus:renderScale": settings.renderScalePercent = max(25, settings.renderScalePercent - 10)
@@ -213,7 +224,7 @@ final class Toolbar {
     }
 
     func render() {
-        panel.render(ButtonsView(size: CGSize(width: 1600, height: 320), buttons: panel.buttons, hovered: panel.hovered, title: nil, titleHighlight: false))
+        panel.render(ButtonsView(size: CGSize(width: 1600, height: 320), buttons: panel.buttons, hovered: panel.hovered, title: nil, titleHighlight: false, transparent: true, dock: true))
         if trayShown { tray.render(ButtonsView(size: CGSize(width: 1600, height: 230), buttons: tray.buttons, hovered: tray.hovered, title: nil, titleHighlight: false)) }
         menu.render(ButtonsView(size: CGSize(width: 400, height: 400), buttons: menu.buttons, hovered: menu.hovered, title: nil, titleHighlight: false, transparent: true))
     }

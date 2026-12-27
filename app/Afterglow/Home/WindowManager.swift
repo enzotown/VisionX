@@ -50,7 +50,7 @@ final class AppWindow {
     var sizeIndex = 1
     /// Extra room above the pane for the app's own bar (the browser's tabs and address).
     var barGap: Float = 0.015
-    static let widths: [Float] = [1.3, 1.8, 2.4, 3.2]
+    static let widths: [Float] = [0.95, 1.15, 1.35, 1.6]
 
     init(kind: WindowKind, device: MTLDevice, aspect: Float) {
         self.kind = kind
@@ -62,12 +62,8 @@ final class AppWindow {
 
     func layoutBar() {
         var b: [ScenePanel.Button] = []
-        // Neutral spatial controls: no macOS red/yellow/green traffic-light styling.
-        b.append(.init(id: "close", rect: CGRect(x: 0.02, y: 0.08, width: 0.08, height: 0.84), label: String(localized: "Close"), icon: "xmark", style: .round))
-        b.append(.init(id: "minimize", rect: CGRect(x: 0.105, y: 0.08, width: 0.08, height: 0.84), label: String(localized: "Minimize"), icon: "chevron.down", style: .round))
-        b.append(.init(id: "larger", rect: CGRect(x: 0.19, y: 0.08, width: 0.08, height: 0.84), label: String(localized: "Resize"), icon: "arrow.up.left.and.arrow.down.right", style: .round))
-        b.append(.init(id: "title", rect: CGRect(x: 0.29, y: 0.05, width: 0.58, height: 0.9), label: kind.title, wide: true, icon: "line.3.horizontal", style: .pill, accent: moving))
-        b.append(.init(id: "move", rect: CGRect(x: 0.89, y: 0.05, width: 0.095, height: 0.9), label: String(localized: "Move"), icon: moving ? "mappin.and.ellipse" : "arrow.up.and.down.and.arrow.left.and.right", style: .round, accent: moving))
+        // Only a grab handle: pinch it and drag to move, pull it down and let go to close.
+        b.append(.init(id: "title", rect: CGRect(x: 0.3, y: 0.2, width: 0.4, height: 0.6), label: kind.title, wide: true, icon: "line.3.horizontal", style: .pill, accent: moving))
         titleBar.set(buttons: b, version: "bar|\(kind.rawValue)|\(moving)|\(sizeIndex)")
     }
 
@@ -261,6 +257,7 @@ final class WindowManager {
                 d.placeBar()
             } else {
                 dragging = nil
+                if d.pane.centre.y < origin.y - 0.6 { close(d.kind) }
             }
         }
         return (hovered, consumed)
@@ -313,42 +310,39 @@ final class HomeMenu {
                  _ style: ScenePanel.Button.Style = .row, on: Bool = false) {
             b.append(.init(id: id, rect: CGRect(x: x, y: y, width: w, height: h), label: label, icon: icon, style: style, accent: on))
         }
+        let status = self.status
+        let nav = [("page:home", "Home", "house.fill"), ("page:library", "Library", "square.grid.2x2.fill"), ("nav:games", "Games", "gamecontroller.fill"),
+                   ("page:worlds", "Worlds", "sun.max.fill"), ("nav:media", "Video", "play.rectangle.fill"), ("nav:files", "Files", "folder.fill"),
+                   ("nav:browser", "Browser", "safari.fill"), ("nav:music", "Music", "music.note"), ("store:status", "Store soon", "bag.fill"),
+                   ("nav:settings", "Settings", "slider.horizontal.3")]
+        for (i, n) in nav.enumerated() {
+            add(n.0, n.1, n.2, 0.015, 0.27 + CGFloat(i) * 0.071, 0.245, 0.066, on: n.0 == "page:" + page)
+        }
+        let recents = (UserDefaults.standard.stringArray(forKey: Self.recentKey) ?? []).compactMap { WindowKind(rawValue: $0) }
         if page == "library" {
             let apps = [("youtube", "play.rectangle.fill", "YouTube"), ("tiktok", "music.note", "TikTok"), ("discord", "bubble.left.and.bubble.right.fill", "Discord"),
                         ("wx", "message.fill", "WX Chat"), ("spotify", "waveform", "Spotify"), ("twitch", "video.fill", "Twitch"),
                         ("roblox", "gamecontroller.fill", "Roblox"), ("netflix", "play.tv.fill", "Netflix"), ("prime", "film.fill", "Prime Video"),
                         ("instagram", "camera.fill", "Instagram"), ("reddit", "bubble.left.fill", "Reddit"), ("itch", "puzzlepiece.fill", "itch.io")]
             for (i, app) in apps.enumerated() {
-                add("webapp:" + app.0, app.2, app.1, 0.047 + CGFloat(i % 4) * 0.23, 0.27 + CGFloat(i / 4) * 0.23, 0.215, 0.21, .tile)
+                add("webapp:" + app.0, app.2, app.1, 0.292 + CGFloat(i % 4) * 0.174, 0.17 + CGFloat(i / 4) * 0.27, 0.164, 0.25, .tile)
             }
         } else if page == "worlds" {
             let worlds = [("mountain-lake-dawn", "Lake Dawn"), ("treehouse-night", "Treehouse"), ("space-station", "Space Station"),
                           ("japanese-garden-autumn", "Garden"), ("cosy-cafe", "Cosy Café"), ("beach-bungalows-sunset", "Sunset Beach")]
             for (i, w) in worlds.enumerated() {
-                add("world:" + w.0, w.1, nil, 0.045 + CGFloat(i % 3) * 0.305, 0.27 + CGFloat(i / 3) * 0.345, 0.295, 0.32)
+                add("world:" + w.0, w.1, nil, 0.292 + CGFloat(i % 3) * 0.232, 0.17 + CGFloat(i / 3) * 0.34, 0.224, 0.32)
             }
-            add("nav:places", "All environments", "mountain.2.fill", 0.66, 0.155, 0.29, 0.085)
-        }
-        let recents = (UserDefaults.standard.stringArray(forKey: Self.recentKey) ?? []).compactMap { WindowKind(rawValue: $0) }
-        let status = self.status
-        if page == "home" {
-            add("nav:games", "Play games", nil, 0.40, 0.31, 0.545, 0.105, on: true)
-            add("page:library", "App library", nil, 0.40, 0.43, 0.545, 0.105)
-            add("page:worlds", "Worlds", nil, 0.40, 0.55, 0.545, 0.105)
-            add("record", "Record", "record.circle", 0.40, 0.68, 0.175, 0.095)
-            add("bright:down", "Dim", "sun.min.fill", 0.585, 0.68, 0.175, 0.095)
-            add("bright:up", "Bright", "sun.max.fill", 0.77, 0.68, 0.175, 0.095)
-            for (i, kind) in recents.enumerated() {
-                add("recent:" + kind.rawValue, "", kind.icon, 0.085 + CGFloat(i) * 0.085, 0.72, 0.075, 0.08)
-            }
-            let more = [("nav:browser", "Browser"), ("nav:media", "Media"), ("nav:files", "Files"), ("nav:places", "Places"),
-                        ("nav:music", "Music"), ("store:status", "Store soon"), ("nav:settings", "Settings")]
-            for (i, m) in more.enumerated() {
-                add(m.0, m.1, nil, 0.042 + CGFloat(i) * 0.132, 0.845, 0.125, 0.095)
-            }
-            add("status", status, nil, 0.62, 0.15, 0.33, 0.075, .label)
+            add("nav:places", "All environments", "mountain.2.fill", 0.45, 0.87, 0.36, 0.09)
         } else {
-            add("page:home", "Back", "chevron.left", 0.045, 0.155, 0.14, 0.085)
+            add("status", status, "wifi", 0.73, 0.17, 0.25, 0.08, .label)
+            add("record", "Record", "record.circle", 0.295, 0.28, 0.22, 0.27, .tile)
+            add("bright:down", "Dimmer", "sun.min.fill", 0.525, 0.28, 0.22, 0.27, .tile)
+            add("bright:up", "Brighter", "sun.max.fill", 0.755, 0.28, 0.22, 0.27, .tile)
+            add("nav:games", "Open games", "play.fill", 0.295, 0.6, 0.68, 0.11, on: true)
+            for (i, kind) in recents.enumerated() {
+                add("recent:" + kind.rawValue, kind.title, kind.icon, 0.295 + CGFloat(i) * 0.23, 0.77, 0.22, 0.11)
+            }
         }
         let minute = Int(Date().timeIntervalSince1970 / 60)
         panel.set(buttons: b, version: "zerohome|\(page)|\(minute)|\(status)|\(open.map(\.rawValue).joined())|\(recents.map(\.rawValue).joined())")

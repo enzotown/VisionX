@@ -102,15 +102,21 @@ final class GameHost {
 
     /// The menu is only the games: the running one's state, restart and stop live in its controls
     /// window (owner, 2026-11-08: the menu kept showing the game's state and controls).
+    private var page = 0
     private func layout() {
         var b: [ScenePanel.Button] = []
-        for (i, game) in games.enumerated() {
-            let col = i % 4, row = i / 4
-            let parts = game.title.split(separator: " ", maxSplits: 1).map(String.init)
-            b.append(.init(id: "game:\(i)", rect: CGRect(x: 0.02 + CGFloat(col) * 0.245, y: 0.24 + CGFloat(row) * 0.25, width: 0.235, height: 0.235),
-                           label: parts.last ?? game.title, wide: true, icon: parts.first, style: .tile, accent: current === game))
+        // Library cards: artwork, name and a blue Open button, two games to a page.
+        let pages = max(1, (games.count + 1) / 2)
+        for (row, i) in (page * 2..<min(page * 2 + 2, games.count)).enumerated() {
+            let parts = games[i].title.split(separator: " ", maxSplits: 1).map(String.init)
+            let y = 0.23 + CGFloat(row) * 0.38
+            b.append(.init(id: "art:\(i)", rect: CGRect(x: 0.03, y: y, width: 0.28, height: 0.34), label: "", icon: "gamecontroller.fill", style: .tile))
+            b.append(.init(id: "name:\(i)", rect: CGRect(x: 0.34, y: y, width: 0.54, height: 0.14), label: parts.last ?? games[i].title, wide: true, style: .label))
+            b.append(.init(id: "game:\(i)", rect: CGRect(x: 0.34, y: y + 0.19, width: 0.54, height: 0.13), label: current === games[i] ? "Playing" : "Open", wide: true, icon: "play.fill", style: .pill, accent: true))
         }
-        panel.set(buttons: b, version: "games|\(current?.title ?? "")")
+        b.append(.init(id: "games:prev", rect: CGRect(x: 0.905, y: 0.3, width: 0.07, height: 0.2), label: "Previous", icon: "chevron.up", style: .round))
+        b.append(.init(id: "games:next", rect: CGRect(x: 0.905, y: 0.62, width: 0.07, height: 0.2), label: "More", icon: "chevron.down", style: .round))
+        panel.set(buttons: b, version: "games|\(page)/\(pages)|\(current?.title ?? "")")
         layoutControls()
     }
 
@@ -213,6 +219,8 @@ final class GameHost {
 
     func press(_ id: String) {
         switch id {
+        case "games:prev": page = max(0, page - 1); layout()
+        case "games:next": page = min((games.count - 1) / 2, page + 1); layout()
         case "reset": current?.reset()
         case "stop", "exit": if current != nil { log("[Games] \(id == "exit" ? "Exit from the summary" : "Stopped"): \(current!.title)") }; current = nil
         case "again": log("[Games] Play again: \(current?.title ?? "none")"); current?.again()

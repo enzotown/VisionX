@@ -20,20 +20,13 @@ struct ZeroHomeView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             PanelStyle.glass(radius: 56).frame(width: 1592, height: 892).position(x: 800, y: 450)
-            HStack(spacing: 28) {
-                Text("ZeroXR").font(.system(size: 50, weight: .semibold)).italic()
-                Text(title == "Home" ? "ZeroOS" : title).font(.system(size: 32, weight: .medium))
-                    .padding(.horizontal, 18).padding(.vertical, 6).background(Color.black.opacity(0.35), in: Capsule())
-                Spacer()
-                Text(clock, format: .dateTime.hour().minute()).font(.system(size: 42, weight: .medium))
-            }
-            .frame(width: 1440).position(x: 800, y: 68)
-            Rectangle().fill(Color.white.opacity(0.25)).frame(width: 1440, height: 2).position(x: 800, y: 122)
-            if title == "Home" {
-                Image("ZeroLogo").resizable().frame(width: 460, height: 460)
-                    .clipShape(RoundedRectangle(cornerRadius: 28)).position(x: 320, y: 405)
-                Text("ZeroXR").font(.system(size: 84, weight: .semibold)).frame(width: 850, alignment: .leading).position(x: 1065, y: 210)
-            }
+            UnevenRoundedRectangle(topLeadingRadius: 56, bottomLeadingRadius: 56).fill(Color.black.opacity(0.22))
+                .frame(width: 440, height: 892).position(x: 224, y: 450)
+            Image("ZeroLogo").resizable().frame(width: 110, height: 110).clipShape(Circle()).position(x: 220, y: 90)
+            Text("ZeroXR").font(.system(size: 52, weight: .bold)).position(x: 220, y: 190)
+            Text(title).font(.system(size: 54, weight: .semibold)).frame(width: 640, alignment: .leading).position(x: 800, y: 84)
+            Text(clock, format: .dateTime.weekday().day().month().hour().minute()).font(.system(size: 36))
+                .foregroundStyle(PanelStyle.dim).frame(width: 440, alignment: .trailing).position(x: 1340, y: 84)
             ForEach(buttons, id: \.id) { button in
                 let r = CGRect(x: button.rect.minX * 1600, y: button.rect.minY * 900,
                                width: button.rect.width * 1600, height: button.rect.height * 900)
@@ -49,7 +42,9 @@ struct ZeroHomeView: View {
     @ViewBuilder private func item(_ button: ScenePanel.Button, _ r: CGRect) -> some View {
         let lit = hovered == button.id
         let shape = RoundedRectangle(cornerRadius: min(20, r.height * 0.25), style: .continuous)
-        let fill = button.accent || lit ? Color(red: 0.16, green: 0.57, blue: 0.96) : Color(red: 0.0, green: 0.40, blue: 0.75)
+        let blue = Color(red: 0.0, green: 0.40, blue: 0.75)
+        let side = button.rect.minX < 0.1
+        let fill = button.accent ? blue : lit ? Color.white.opacity(0.2) : side ? Color.clear : Color.white.opacity(0.09)
         if button.id.hasPrefix("world:") {
             ZStack(alignment: .bottomLeading) {
                 if let image = Self.world(String(button.id.dropFirst(6))) {
