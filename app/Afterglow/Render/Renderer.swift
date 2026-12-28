@@ -45,6 +45,7 @@ final class Renderer {
     private var blitPipeline: MTLRenderPipelineState!
     private(set) var recorder: EyeRecorder?
     private(set) var games: GameHost?
+    private var menuPinchStart: Double?
     private let controllers = Controllers()
     private let watch = WatchReceiver()
     private(set) var windows: WindowManager?
@@ -1098,6 +1099,21 @@ final class Renderer {
                 keyboard.render()
                 if let t = keyboard.panel.texture { toolbarQuads.append((t, 2)) }
             }
+        }
+        // Menu gesture: pinch with both hands above eye height for a second. It leaves a game and opens Home.
+        let raised = tracked.filter { $0.pinched && $0.pinchPoint.y > headInWorld.columns.3.y + 0.05 }
+        if raised.count == 2 && !lockedNow {
+            if let start = menuPinchStart {
+                if predictTo - start > 1 {
+                    games?.press("stop")
+                    launch(WindowKind.home)
+                    menuPinchStart = .infinity
+                }
+            } else {
+                menuPinchStart = predictTo
+            }
+        } else {
+            menuPinchStart = nil
         }
         // The grab demo's cubes are a launch option (`demo 1`), not part of the interface.
         if settings.demo && browser == nil && games == nil && !lockedNow {

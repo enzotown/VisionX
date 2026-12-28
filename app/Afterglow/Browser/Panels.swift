@@ -230,7 +230,12 @@ struct ButtonBody: View {
 
     var body: some View {
         let h = rect.height
-        switch button.style {
+        if button.id == "title" {
+            // Just a thin white grab line, no name or icon.
+            Capsule().fill(Color.white.opacity(hovered ? 1 : 0.75))
+                .frame(width: rect.width * 0.7, height: hovered ? 24 : 16)
+                .frame(width: rect.width, height: h)
+        } else { switch button.style {
         case .key:
             PanelStyle.control(hovered: hovered, radius: min(28, h * 0.22))
                 .overlay(Text(button.label)
@@ -315,7 +320,7 @@ struct ButtonBody: View {
                 .font(.system(size: max(60, min(h * 0.55, 84)), weight: .regular, design: PanelStyle.font))
                 .foregroundStyle(button.accent ? PanelStyle.accent : PanelStyle.text).minimumScaleFactor(0.5).lineLimit(2)
                 .frame(width: rect.width, height: rect.height, alignment: .leading)
-        }
+        } }
     }
 }
 

@@ -76,7 +76,7 @@ final class AppWindow {
     }
 
     func render() {
-        titleBar.render(ButtonsView(size: CGSize(width: 1600, height: 150), buttons: titleBar.buttons, hovered: titleBar.hovered, title: nil, titleHighlight: false))
+        titleBar.render(ButtonsView(size: CGSize(width: 1600, height: 150), buttons: titleBar.buttons, hovered: titleBar.hovered, title: nil, titleHighlight: false, transparent: true))
     }
 }
 
@@ -108,7 +108,7 @@ final class WindowManager {
         let w = AppWindow(kind: kind, device: device, aspect: aspect)
         if let width { w.pane.widthMeters = width }
         let open = windows.filter { !$0.minimized }
-        w.pane.place(ahead: head, distance: 1.4)
+        w.pane.place(ahead: head, distance: kind == .home ? 1.15 : 1.4)
         // A little above the eyes, with the bar over it and what hangs under it both in view: the
         // lenses show about 58 degrees up and down, and 12 cm cut the bar off (owner, 2026-11-08).
         let lift = Self.lift - headroom / 2
@@ -329,7 +329,7 @@ final class HomeMenu {
             }
         } else if page == "worlds" {
             let worlds = [("mountain-lake-dawn", "Lake Dawn"), ("treehouse-night", "Treehouse"), ("space-station", "Space Station"),
-                          ("japanese-garden-autumn", "Garden"), ("cosy-cafe", "Cosy Café"), ("beach-bungalows-sunset", "Sunset Beach")]
+                          ("japanese-garden-autumn", "Garden"), ("zero-lounge", "ZeroXR Lounge"), ("beach-bungalows-sunset", "Sunset Beach")]
             for (i, w) in worlds.enumerated() {
                 add("world:" + w.0, w.1, nil, 0.292 + CGFloat(i % 3) * 0.232, 0.17 + CGFloat(i / 3) * 0.34, 0.224, 0.32)
             }
