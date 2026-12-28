@@ -19,14 +19,16 @@ struct ZeroHomeView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            PanelStyle.glass(radius: 56).frame(width: 1592, height: 892).position(x: 800, y: 450)
+            PanelStyle.glass(radius: 56).frame(width: 1180, height: 892).position(x: 594, y: 450)
+            PanelStyle.glass(radius: 56).frame(width: 392, height: 892).position(x: 1400, y: 450)
             UnevenRoundedRectangle(topLeadingRadius: 56, bottomLeadingRadius: 56).fill(Color.black.opacity(0.22))
                 .frame(width: 440, height: 892).position(x: 224, y: 450)
             Image("ZeroLogo").resizable().frame(width: 110, height: 110).clipShape(Circle()).position(x: 220, y: 90)
             Text("ZeroXR").font(.system(size: 52, weight: .bold)).position(x: 220, y: 190)
             Text(title == "Home" ? "hello, welcome guest" : title).font(title == "Home" ? .custom("SnellRoundhand-Bold", size: 68) : .system(size: 54, weight: .semibold)).frame(width: 640, alignment: .leading).position(x: 800, y: 84)
-            Text(clock, format: .dateTime.weekday().day().month().hour().minute()).font(.system(size: 36))
-                .foregroundStyle(PanelStyle.dim).frame(width: 440, alignment: .trailing).position(x: 1340, y: 84)
+            Text(clock, format: .dateTime.hour().minute()).font(.system(size: 86, weight: .semibold)).position(x: 1400, y: 85)
+            Text(clock, format: .dateTime.weekday().day().month()).font(.system(size: 36))
+                .foregroundStyle(PanelStyle.dim).position(x: 1400, y: 155)
             ForEach(buttons, id: \.id) { button in
                 let r = CGRect(x: button.rect.minX * 1600, y: button.rect.minY * 900,
                                width: button.rect.width * 1600, height: button.rect.height * 900)

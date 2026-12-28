@@ -274,6 +274,9 @@ final class HomeMenu {
     var onOpenWebApp: ((String) -> Void)?
     var onLock: (() -> Void)?
     var onRecord: (() -> Void)?
+    var onQuitGame: (() -> Void)?
+    var onLensChange: (() -> Void)?
+    var recordStart: (() -> Date?)?
     var onWorld: ((String) -> Void)?
     private var page = "home"
     private var openKinds: [WindowKind] = []
@@ -314,7 +317,7 @@ final class HomeMenu {
         }
         let status = self.status
         let nav = [("page:home", "Home", "house.fill"), ("page:library", "Library", "square.grid.2x2.fill"), ("nav:games", "Games", "gamecontroller.fill"),
-                   ("page:worlds", "Worlds", "sun.max.fill"), ("page:quick", "Controls", "slider.horizontal.3"), ("nav:media", "Video", "play.rectangle.fill"), ("nav:files", "Files", "folder.fill"),
+                   ("page:worlds", "Worlds", "sun.max.fill"), ("nav:media", "Video", "play.rectangle.fill"), ("nav:files", "Files", "folder.fill"),
                    ("nav:browser", "Browser", "safari.fill"), ("nav:music", "Music", "music.note"), ("store:status", "Store soon", "bag.fill"),
                    ("nav:settings", "Settings", "slider.horizontal.3")]
         for (i, n) in nav.enumerated() {
@@ -336,24 +339,31 @@ final class HomeMenu {
                 add("world:" + w.0, w.1, nil, 0.292 + CGFloat(i % 3) * 0.232, 0.17 + CGFloat(i / 3) * 0.34, 0.224, 0.32)
             }
             add("nav:places", "All environments", "mountain.2.fill", 0.45, 0.87, 0.36, 0.09)
-        } else if page == "quick" {
-            let gap = 63.9 + UserDefaults.standard.double(forKey: "zeroxr.lensGap")
-            let size = 47 + UserDefaults.standard.double(forKey: "zeroxr.lensSize")
-            add("lensinfo", String(format: "Lens %.0f mm · %.0f° · reopen app", gap, size), nil, 0.295, 0.17, 0.42, 0.08, .label)
-            for (i, l) in [("lens:gap-", "Gap −"), ("lens:gap+", "Gap +"), ("lens:size-", "Size −"), ("lens:size+", "Size +")].enumerated() {
-                add(l.0, l.1, nil, 0.295 + CGFloat(i) * 0.173, 0.85, 0.163, 0.11)
-            }
-            add("status", status, "wifi", 0.73, 0.17, 0.25, 0.08, .label)
-            add("record", "Record", "record.circle", 0.295, 0.3, 0.68, 0.15, .row)
-            add("bright:down", "Dimmer", "sun.min.fill", 0.295, 0.52, 0.31, 0.3, .tile)
-            add("bright:up", "Brighter", "sun.max.fill", 0.665, 0.52, 0.31, 0.3, .tile)
         } else {
             add("nav:games", "Open games", "play.fill", 0.295, 0.3, 0.68, 0.11, on: true)
             for (i, kind) in recents.enumerated() {
                 add("recent:" + kind.rawValue, kind.title, kind.icon, 0.295 + CGFloat(i) * 0.23, 0.55, 0.22, 0.11)
             }
         }
-        let minute = Int(Date().timeIntervalSince1970 / 60)
+        // Squeeze the page to the left, to leave room for the separate quick-settings island.
+        b = b.map { button -> ScenePanel.Button in
+            guard button.rect.minX > 0.27 else { return button }
+            let r = button.rect
+            return ScenePanel.Button(id: button.id, rect: CGRect(x: 0.275 + (r.minX - 0.292) * 0.655, y: r.minY, width: r.width * 0.655, height: r.height),
+                         label: button.label, icon: button.icon, style: button.style, accent: button.accent)
+        }
+        add("status", status, "wifi", 0.765, 0.21, 0.22, 0.07, .label)
+        let started = recordStart?()
+        let seconds = started.map { max(0, Int(Date().timeIntervalSince($0))) } ?? 0
+        add("record", started == nil ? "Record" : String(format: "Stop  %02d:%02d", seconds / 60, seconds % 60),
+            "record.circle", 0.765, 0.30, 0.22, 0.12, on: started != nil)
+        add("bright:down", "Dim", "sun.min.fill", 0.765, 0.44, 0.108, 0.15, .tile)
+        add("bright:up", "Bright", "sun.max.fill", 0.877, 0.44, 0.108, 0.15, .tile)
+        for (i, l) in [("lens:gap-", "Gap −"), ("lens:gap+", "Gap +"), ("lens:size-", "Size −"), ("lens:size+", "Size +")].enumerated() {
+            add(l.0, l.1, nil, 0.765 + CGFloat(i % 2) * 0.112, 0.62 + CGFloat(i / 2) * 0.105, 0.108, 0.095)
+        }
+        if open.contains(.games) { add("quit", "Quit game", "xmark", 0.765, 0.85, 0.22, 0.11) }
+        let minute = Int(Date().timeIntervalSince1970 / (started == nil ? 60 : 1))
         panel.set(buttons: b, version: "zerohome|\(page)|\(minute)|\(status)|\(UserDefaults.standard.double(forKey: "zeroxr.lensGap"))|\(UserDefaults.standard.double(forKey: "zeroxr.lensSize"))|\(open.map(\.rawValue).joined())|\(recents.map(\.rawValue).joined())")
     }
 
@@ -363,9 +373,10 @@ final class HomeMenu {
         if id.hasPrefix("dock:"), let kind = WindowKind(rawValue: String(id.dropFirst(5))) { onLaunch?(kind); return true }
         if id.hasPrefix("lens:") {
             let key = id.hasPrefix("lens:gap") ? "zeroxr.lensGap" : "zeroxr.lensSize"
-            let limit = key == "zeroxr.lensGap" ? 8.0 : 10.0
-            let step = id.hasSuffix("+") ? 1.0 : -1.0
+            let limit = key == "zeroxr.lensGap" ? 10.0 : 12.0
+            let step = (id.hasSuffix("+") ? 1.0 : -1.0) * (key == "zeroxr.lensGap" ? 2 : 4)
             UserDefaults.standard.set(min(limit, max(-limit, UserDefaults.standard.double(forKey: key) + step)), forKey: key)
+            onLensChange?()
             return false
         }
         if id.hasPrefix("page:") { page = String(id.dropFirst(5)); return false }
@@ -395,6 +406,7 @@ final class HomeMenu {
         if id == "quick:settings" || id.hasPrefix("quick:") { onLaunch?(.settings); return true }
         if id == "lock" { onLock?(); return true }
         if id == "record" { onRecord?(); return false }
+        if id == "quit" { onQuitGame?(); return false }
         if id == "bright:down" || id == "bright:up" {
             let screen = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.screen }.first
             if let screen { screen.brightness = min(1, max(0.1, screen.brightness + (id == "bright:up" ? 0.1 : -0.1))) }

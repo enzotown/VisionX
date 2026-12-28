@@ -93,7 +93,8 @@ final class Renderer {
     private var overlayBufferIndex = 0
 
     private let screen: ScreenMetrics
-    private let lens: LensDistortion
+    private var lens: LensDistortion
+    private var recordingSince: Date?
     private var meshBuffer: MTLBuffer!
     private var indexBuffer: MTLBuffer!
     private var indexCount = 0
@@ -256,6 +257,9 @@ final class Renderer {
             self.browser?.go(url)
         }
         home.onLock = { [weak self] in self?.lock?.lock(reason: "the menu") }
+        home.onLensChange = { [weak self] in self?.reloadLens() }
+        home.onQuitGame = { [weak self] in self?.games?.press("stop") }
+        home.recordStart = { [weak self] in self?.isRecording == true ? self?.recordingSince : nil }
         home.onRecord = { [weak self] in self?.toggleRecording(eye: 0) }
         home.onWorld = { [weak self] name in
             guard let self else { return }
@@ -444,6 +448,17 @@ final class Renderer {
         let recorder = EyeRecorder(device: device)
         recorder.start(eye: eye, width: eyeTexture.width, height: eyeTexture.height, frameRate: settings.targetFrameRate)
         self.recorder = recorder
+        recordingSince = Date()
+    }
+
+    /// Rebuilds the lens warp right away, from the Gap and Size settings.
+    func reloadLens() {
+        var viewer = ViewerParams.afterglowViewer
+        viewer.interLensDistance += Float(UserDefaults.standard.double(forKey: "zeroxr.lensGap") / 1000)
+        let angle = Float(47 + UserDefaults.standard.double(forKey: "zeroxr.lensSize"))
+        viewer.leftEyeFieldOfViewAngles = [angle, angle, angle, angle]
+        lens = LensDistortion(viewer: viewer, screenWidthMeters: screen.widthMeters, screenHeightMeters: screen.heightMeters)
+        buildDistortionMesh()
     }
 
     var isRecording: Bool { recorder?.isRecording ?? false }
@@ -1108,12 +1123,11 @@ final class Renderer {
                 if let t = keyboard.panel.texture { toolbarQuads.append((t, 2)) }
             }
         }
-        // Menu gesture: pinch with both hands above eye height for a second. It leaves a game and opens Home.
+        // Menu gesture: pinch with both hands above eye height for a second. It opens Home, with Record and Quit game.
         let raised = tracked.filter { $0.pinched && $0.pinchPoint.y > headInWorld.columns.3.y + 0.05 }
         if raised.count == 2 && !lockedNow {
             if let start = menuPinchStart {
                 if predictTo - start > 1 {
-                    games?.press("stop")
                     launch(WindowKind.home)
                     menuPinchStart = .infinity
                 }

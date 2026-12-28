@@ -21,7 +21,7 @@ final class BlockGame: Game {
         if plate == nil {
             let ahead = simd_normalize(SIMD3<Float>(context.forward.x, 0, context.forward.z) + SIMD3<Float>(0, 0, -0.001))
             let p = context.headPosition + ahead * 0.6
-            plate = SIMD3(p.x, context.headPosition.y - 0.55, p.z)
+            plate = SIMD3(p.x, context.floorHeight, p.z)
         }
         let pinching = context.hands.filter(\.pinched)
         if pinching.count == 2 && !context.pointerOnInterface {
@@ -48,7 +48,7 @@ final class BlockGame: Game {
 
     func draw(into overlay: inout HandOverlay, context: GameContext) {
         if let plate {
-            overlay.addCube(plate - SIMD3<Float>(0, 0.6, 0), size: 1.2, color: [0.035, 0.038, 0.05, 1])
+            overlay.addCube(plate - SIMD3<Float>(0, 6, 0), size: 12, color: [0.035, 0.038, 0.05, 1])
         }
         for block in blocks { overlay.addCube(block.centre, size: block.size, color: block.color) }
         if let shaping { overlay.addCube(shaping.centre, size: shaping.size, color: shaping.color * 0.6) }
