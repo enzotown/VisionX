@@ -46,6 +46,7 @@ final class Renderer {
     private(set) var recorder: EyeRecorder?
     private(set) var games: GameHost?
     private var menuPinchStart: Double?
+    private var laserPoint: SIMD3<Float>?
     private let controllers = Controllers()
     private let watch = WatchReceiver()
     private(set) var windows: WindowManager?
@@ -939,8 +940,13 @@ final class Renderer {
             pointerHead.columns.1 = SIMD4(trueUp, 0)
             pointerHead.columns.2 = SIMD4(-worldDir, 0)
         }
-        let pointerOrigin = pointerHead.columns.3.xyz
-        let pointerDirection = -pointerHead.columns.2.xyz
+        var pointerOrigin = pointerHead.columns.3.xyz
+        var pointerDirection = -pointerHead.columns.2.xyz
+        // Hand laser: aim from just below your eyes through your pinching fingers. With no hand seen, you aim by looking.
+        if UserDefaults.standard.bool(forKey: "zeroxr.laser"), let point = laserPoint {
+            pointerDirection = simd_normalize(point - (headInWorld.columns.3.xyz - SIMD3<Float>(0, 0.2, 0)))
+            pointerOrigin = point
+        }
         // Home opens on its own a second in, over the surroundings: the launcher is the first thing seen.
         if !homeOpened, t2 - launchTime > 1, uiWindow != nil, lock?.locked != true { homeOpened = true; launch(WindowKind.home) }
         if settings.browserOpen && browser == nil && uiWindow != nil && windows?.window(.browser) == nil { launch(WindowKind.browser) }
@@ -1121,6 +1127,13 @@ final class Renderer {
                 keyboard.setField(before: placeEdit.before, after: placeEdit.after)
                 keyboard.render()
                 if let t = keyboard.panel.texture { toolbarQuads.append((t, 2)) }
+            }
+        }
+        laserPoint = tracked.first(where: \.isRight)?.pinchPoint ?? tracked.first?.pinchPoint
+        if UserDefaults.standard.bool(forKey: "zeroxr.laser"), let point = laserPoint {
+            let direction = simd_normalize(point - (headInWorld.columns.3.xyz - SIMD3<Float>(0, 0.2, 0)))
+            for step in 1...24 {
+                overlay.addCube(point + direction * (Float(step) * 0.04), size: 0.004, color: [0.3, 0.65, 1, 1])
             }
         }
         // Menu gesture: pinch with both hands above eye height for a second. It opens Home, with Record and Quit game.

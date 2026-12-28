@@ -319,7 +319,7 @@ final class HomeMenu {
         let nav = [("page:home", "Home", "house.fill"), ("page:library", "Library", "square.grid.2x2.fill"), ("nav:games", "Games", "gamecontroller.fill"),
                    ("page:worlds", "Worlds", "sun.max.fill"), ("nav:media", "Video", "play.rectangle.fill"), ("nav:files", "Files", "folder.fill"),
                    ("nav:browser", "Browser", "safari.fill"), ("nav:music", "Music", "music.note"), ("store:status", "Store soon", "bag.fill"),
-                   ("nav:settings", "Settings", "slider.horizontal.3")]
+                   ("page:settings", "Settings", "slider.horizontal.3")]
         for (i, n) in nav.enumerated() {
             add(n.0, n.1, n.2, 0.015, 0.27 + CGFloat(i) * 0.065, 0.245, 0.061, on: n.0 == "page:" + page)
         }
@@ -339,6 +339,19 @@ final class HomeMenu {
                 add("world:" + w.0, w.1, nil, 0.292 + CGFloat(i % 3) * 0.232, 0.17 + CGFloat(i / 3) * 0.34, 0.224, 0.32)
             }
             add("nav:places", "All environments", "mountain.2.fill", 0.45, 0.87, 0.36, 0.09)
+        } else if page == "settings" {
+            let store = UserDefaults.standard, laser = store.bool(forKey: "zeroxr.laser"), accent = store.integer(forKey: "zeroxr.accent")
+            add("set:look", "Look + pinch", "eye.fill", 0.295, 0.17, 0.33, 0.11, on: !laser)
+            add("set:laser", "Hand laser + pinch", "hand.raised.fill", 0.645, 0.17, 0.33, 0.11, on: laser)
+            for (i, name) in ["Blue", "Purple", "Green", "Orange"].enumerated() {
+                add("set:accent\(i)", name, "paintbrush.pointed.fill", 0.295 + CGFloat(i) * 0.172, 0.32, 0.165, 0.11, on: accent == i)
+            }
+            add("set:lenswidget", "Lens widget", "eyeglasses", 0.295, 0.47, 0.33, 0.11, on: !store.bool(forKey: "zeroxr.hideLens"))
+            add("set:battery", "Battery widget", "wifi", 0.645, 0.47, 0.33, 0.11, on: !store.bool(forKey: "zeroxr.hideBattery"))
+            add("page:calibrate", "Lens calibration", "scope", 0.295, 0.62, 0.68, 0.11)
+            add("nav:settings", "All settings", "gearshape.fill", 0.295, 0.77, 0.68, 0.11)
+        } else if page == "calibrate" {
+            add("page:settings", "Back", "chevron.left", 0.295, 0.85, 0.2, 0.1)
         } else {
             add("nav:games", "Open games", "play.fill", 0.295, 0.3, 0.68, 0.11, on: true)
             for (i, kind) in recents.enumerated() {
@@ -352,19 +365,20 @@ final class HomeMenu {
             return ScenePanel.Button(id: button.id, rect: CGRect(x: 0.275 + (r.minX - 0.292) * 0.655, y: r.minY, width: r.width * 0.655, height: r.height),
                          label: button.label, icon: button.icon, style: button.style, accent: button.accent)
         }
-        add("status", status, "wifi", 0.765, 0.21, 0.22, 0.07, .label)
+        if !UserDefaults.standard.bool(forKey: "zeroxr.hideBattery") { add("status", status, "wifi", 0.765, 0.21, 0.22, 0.07, .label) }
         let started = recordStart?()
         let seconds = started.map { max(0, Int(Date().timeIntervalSince($0))) } ?? 0
         add("record", started == nil ? "Record" : String(format: "Stop  %02d:%02d", seconds / 60, seconds % 60),
             "record.circle", 0.765, 0.30, 0.22, 0.12, on: started != nil)
         add("bright:down", "Dim", "sun.min.fill", 0.765, 0.44, 0.108, 0.15, .tile)
         add("bright:up", "Bright", "sun.max.fill", 0.877, 0.44, 0.108, 0.15, .tile)
-        for (i, l) in [("lens:gap-", "Gap −"), ("lens:gap+", "Gap +"), ("lens:size-", "Size −"), ("lens:size+", "Size +")].enumerated() {
+        if !UserDefaults.standard.bool(forKey: "zeroxr.hideLens") { for (i, l) in [("lens:gap-", "Gap −"), ("lens:gap+", "Gap +"), ("lens:size-", "Size −"), ("lens:size+", "Size +")].enumerated() {
             add(l.0, l.1, nil, 0.765 + CGFloat(i % 2) * 0.112, 0.62 + CGFloat(i / 2) * 0.105, 0.108, 0.095)
-        }
+        } }
         if open.contains(.games) { add("quit", "Quit game", "xmark", 0.765, 0.85, 0.22, 0.11) }
         let minute = Int(Date().timeIntervalSince1970 / (started == nil ? 60 : 1))
-        panel.set(buttons: b, version: "zerohome|\(page)|\(minute)|\(status)|\(UserDefaults.standard.double(forKey: "zeroxr.lensGap"))|\(UserDefaults.standard.double(forKey: "zeroxr.lensSize"))|\(open.map(\.rawValue).joined())|\(recents.map(\.rawValue).joined())")
+        let prefs = ["zeroxr.laser", "zeroxr.accent", "zeroxr.hideLens", "zeroxr.hideBattery"].map { String(UserDefaults.standard.integer(forKey: $0)) }.joined()
+        panel.set(buttons: b, version: "zerohome|\(prefs)|\(page)|\(minute)|\(status)|\(UserDefaults.standard.double(forKey: "zeroxr.lensGap"))|\(UserDefaults.standard.double(forKey: "zeroxr.lensSize"))|\(open.map(\.rawValue).joined())|\(recents.map(\.rawValue).joined())")
     }
 
     func press(_ id: String) -> Bool {
@@ -377,6 +391,17 @@ final class HomeMenu {
             let step = (id.hasSuffix("+") ? 1.0 : -1.0) * (key == "zeroxr.lensGap" ? 2 : 4)
             UserDefaults.standard.set(min(limit, max(-limit, UserDefaults.standard.double(forKey: key) + step)), forKey: key)
             onLensChange?()
+            return false
+        }
+        if id.hasPrefix("set:") {
+            let store = UserDefaults.standard
+            switch id {
+            case "set:look": store.set(false, forKey: "zeroxr.laser")
+            case "set:laser": store.set(true, forKey: "zeroxr.laser")
+            case "set:lenswidget": store.set(!store.bool(forKey: "zeroxr.hideLens"), forKey: "zeroxr.hideLens")
+            case "set:battery": store.set(!store.bool(forKey: "zeroxr.hideBattery"), forKey: "zeroxr.hideBattery")
+            default: store.set(Int(String(id.suffix(1))) ?? 0, forKey: "zeroxr.accent")
+            }
             return false
         }
         if id.hasPrefix("page:") { page = String(id.dropFirst(5)); return false }
@@ -416,7 +441,7 @@ final class HomeMenu {
     }
 
     func render() {
-        let title = page == "quick" ? "Controls" : page == "library" ? "App Library" : page == "worlds" ? "Worlds" : "Home"
+        let title = page == "settings" ? "Settings" : page == "calibrate" ? "Calibration" : page == "quick" ? "Controls" : page == "library" ? "App Library" : page == "worlds" ? "Worlds" : "Home"
         panel.render(ZeroHomeView(buttons: panel.buttons, hovered: panel.hovered, title: title, clock: Date()))
     }
 }

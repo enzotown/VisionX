@@ -29,6 +29,15 @@ struct ZeroHomeView: View {
             Text(clock, format: .dateTime.hour().minute()).font(.system(size: 86, weight: .semibold)).position(x: 1400, y: 85)
             Text(clock, format: .dateTime.weekday().day().month()).font(.system(size: 36))
                 .foregroundStyle(PanelStyle.dim).position(x: 1400, y: 155)
+            if title == "Calibration" {
+                // Line up the two eyes: with Gap set well, you see one sharp cross inside the circles.
+                Path { p in
+                    p.move(to: CGPoint(x: 390, y: 450)); p.addLine(to: CGPoint(x: 1090, y: 450))
+                    p.move(to: CGPoint(x: 740, y: 150)); p.addLine(to: CGPoint(x: 740, y: 750))
+                    for r in [100.0, 200.0, 290.0] { p.addEllipse(in: CGRect(x: 740 - r, y: 450 - r, width: r * 2, height: r * 2)) }
+                }
+                .stroke(Color.white, lineWidth: 4)
+            }
             ForEach(buttons, id: \.id) { button in
                 let r = CGRect(x: button.rect.minX * 1600, y: button.rect.minY * 900,
                                width: button.rect.width * 1600, height: button.rect.height * 900)
@@ -44,7 +53,9 @@ struct ZeroHomeView: View {
     @ViewBuilder private func item(_ button: ScenePanel.Button, _ r: CGRect) -> some View {
         let lit = hovered == button.id
         let shape = RoundedRectangle(cornerRadius: min(20, r.height * 0.25), style: .continuous)
-        let blue = Color(red: 0.26, green: 0.56, blue: 0.98)
+        let accents = [Color(red: 0.26, green: 0.56, blue: 0.98), Color(red: 0.6, green: 0.4, blue: 0.95),
+                       Color(red: 0.16, green: 0.68, blue: 0.45), Color(red: 0.95, green: 0.55, blue: 0.18)]
+        let blue = accents[min(3, max(0, UserDefaults.standard.integer(forKey: "zeroxr.accent")))]
         let side = button.rect.minX < 0.1
         let fill = button.accent ? blue : lit ? Color.white.opacity(0.2) : side ? Color.clear : Color.white.opacity(0.09)
         if button.id.hasPrefix("world:") {
