@@ -88,7 +88,7 @@ final class GameHost {
         summaryPanel = ScenePanel(device: device, pixelWidth: 1200, pixelHeight: 900)
         summaryPanel.pane.widthMeters = 0.9
         games = [PaintGame(), BlobShooter(), VacuumGame(), ToyBox(), GolfGame(), GridRide(), PortalGame(), RhythmGame(),
-                 TowerGame(), GardenGame(), OrbitalPong(), SkylineDrive()]
+                 TowerGame(), GardenGame(), OrbitalPong(), SkylineDrive(), BlockGame()]
         layout()
     }
 

@@ -149,8 +149,8 @@ struct HandOverlay {
     /// turns magenta while pinching, with a dot at the pinch point.
     mutating func addHand(_ hand: TrackedHandState, eye: SIMD3<Float>) {
         let tint = hand.pinched ? SIMD4<Float>(0.45, 0.72, 1, 1) : SIMD4<Float>(0.86, 0.93, 1, 1)
-        let outline = tint * (hand.pinched ? 0.55 : 0.4)
-        let fill = tint * 0.14
+        let outline = tint * (hand.pinched ? 0.8 : 0.65)
+        let fill = tint * 0.45
         addHandShape(hand, eye: eye, grow: 0.0035, color: outline)
         addHandShape(hand, eye: eye, grow: 0, color: fill)
         if hand.pinched {

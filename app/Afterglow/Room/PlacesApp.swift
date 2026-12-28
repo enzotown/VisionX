@@ -230,6 +230,12 @@ final class PlacesApp {
         passing { _ = press("pano:" + panoramas[(max(index, 1) * 5 + 2) % panoramas.count].path) }
     }
     func choose(named name: String) {
+        // A bundled world works at once, before the list of files has been read.
+        if let url = Bundle.main.url(forResource: name, withExtension: "jpg", subdirectory: "Places") {
+            pendingSaved = nil
+            _ = press("pano:" + url.path)
+            return
+        }
         if let url = panoramas.first(where: { $0.lastPathComponent.localizedCaseInsensitiveContains(name) }) { _ = press("pano:" + url.path) }
         else { log("[Places] No 360 file named like \(name) among \(panoramas.count)") }
     }

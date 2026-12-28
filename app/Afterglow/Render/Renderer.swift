@@ -233,7 +233,7 @@ final class Renderer {
     func attach(window: UIWindow) {
         uiWindow = window
         // The place chosen last time, with no window opened for it.
-        if PlacesApp.hasSavedPlace, places == nil { makePlaces().restoreSaved() }
+        if places == nil { makePlaces().restoreSaved() }
         keyboard = KeyboardPanel(device: device)
         controllers.start()
         watch.onSelect = { [weak self] in self?.tapRequests.value = 3 }
@@ -253,7 +253,11 @@ final class Renderer {
         }
         home.onLock = { [weak self] in self?.lock?.lock(reason: "the menu") }
         home.onRecord = { [weak self] in self?.toggleRecording(eye: 0) }
-        home.onWorld = { [weak self] name in self?.places?.choose(named: name) }
+        home.onWorld = { [weak self] name in
+            guard let self else { return }
+            if self.places == nil { _ = self.makePlaces() }
+            self.places?.choose(named: name)
+        }
         self.home = home
         let lock = AppLock(device: device)
         self.lock = lock

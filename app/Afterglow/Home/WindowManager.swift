@@ -312,11 +312,11 @@ final class HomeMenu {
         }
         let status = self.status
         let nav = [("page:home", "Home", "house.fill"), ("page:library", "Library", "square.grid.2x2.fill"), ("nav:games", "Games", "gamecontroller.fill"),
-                   ("page:worlds", "Worlds", "sun.max.fill"), ("nav:media", "Video", "play.rectangle.fill"), ("nav:files", "Files", "folder.fill"),
+                   ("page:worlds", "Worlds", "sun.max.fill"), ("page:quick", "Controls", "slider.horizontal.3"), ("nav:media", "Video", "play.rectangle.fill"), ("nav:files", "Files", "folder.fill"),
                    ("nav:browser", "Browser", "safari.fill"), ("nav:music", "Music", "music.note"), ("store:status", "Store soon", "bag.fill"),
                    ("nav:settings", "Settings", "slider.horizontal.3")]
         for (i, n) in nav.enumerated() {
-            add(n.0, n.1, n.2, 0.015, 0.27 + CGFloat(i) * 0.071, 0.245, 0.066, on: n.0 == "page:" + page)
+            add(n.0, n.1, n.2, 0.015, 0.27 + CGFloat(i) * 0.065, 0.245, 0.061, on: n.0 == "page:" + page)
         }
         let recents = (UserDefaults.standard.stringArray(forKey: Self.recentKey) ?? []).compactMap { WindowKind(rawValue: $0) }
         if page == "library" {
@@ -334,14 +334,15 @@ final class HomeMenu {
                 add("world:" + w.0, w.1, nil, 0.292 + CGFloat(i % 3) * 0.232, 0.17 + CGFloat(i / 3) * 0.34, 0.224, 0.32)
             }
             add("nav:places", "All environments", "mountain.2.fill", 0.45, 0.87, 0.36, 0.09)
-        } else {
+        } else if page == "quick" {
             add("status", status, "wifi", 0.73, 0.17, 0.25, 0.08, .label)
-            add("record", "Record", "record.circle", 0.295, 0.28, 0.22, 0.27, .tile)
-            add("bright:down", "Dimmer", "sun.min.fill", 0.525, 0.28, 0.22, 0.27, .tile)
-            add("bright:up", "Brighter", "sun.max.fill", 0.755, 0.28, 0.22, 0.27, .tile)
-            add("nav:games", "Open games", "play.fill", 0.295, 0.6, 0.68, 0.11, on: true)
+            add("record", "Record", "record.circle", 0.295, 0.3, 0.68, 0.15, .row)
+            add("bright:down", "Dimmer", "sun.min.fill", 0.295, 0.52, 0.31, 0.3, .tile)
+            add("bright:up", "Brighter", "sun.max.fill", 0.665, 0.52, 0.31, 0.3, .tile)
+        } else {
+            add("nav:games", "Open games", "play.fill", 0.295, 0.3, 0.68, 0.11, on: true)
             for (i, kind) in recents.enumerated() {
-                add("recent:" + kind.rawValue, kind.title, kind.icon, 0.295 + CGFloat(i) * 0.23, 0.77, 0.22, 0.11)
+                add("recent:" + kind.rawValue, kind.title, kind.icon, 0.295 + CGFloat(i) * 0.23, 0.55, 0.22, 0.11)
             }
         }
         let minute = Int(Date().timeIntervalSince1970 / 60)
@@ -388,7 +389,7 @@ final class HomeMenu {
     }
 
     func render() {
-        let title = page == "library" ? "App Library" : page == "worlds" ? "Worlds" : "Home"
+        let title = page == "quick" ? "Controls" : page == "library" ? "App Library" : page == "worlds" ? "Worlds" : "Home"
         panel.render(ZeroHomeView(buttons: panel.buttons, hovered: panel.hovered, title: title, clock: Date()))
     }
 }
