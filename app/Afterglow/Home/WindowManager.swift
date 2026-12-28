@@ -252,12 +252,14 @@ final class WindowManager {
             w.render()
         }
         if let d = dragging {
-            if pinchHeld || time - dragStart < 0.25 {
-                d.pane.place(ahead: head, distance: d.grabDistance)
-                d.placeBar()
+            if pinchHeld {
+                if time - dragStart > 0.6 {
+                    d.pane.place(ahead: head, distance: d.grabDistance)
+                    d.placeBar()
+                }
             } else {
                 dragging = nil
-                if d.pane.centre.y < origin.y - 0.6 { close(d.kind) }
+                if time - dragStart > 0.6 && d.pane.centre.y < origin.y - 0.6 { close(d.kind) }
             }
         }
         return (hovered, consumed)
@@ -335,6 +337,12 @@ final class HomeMenu {
             }
             add("nav:places", "All environments", "mountain.2.fill", 0.45, 0.87, 0.36, 0.09)
         } else if page == "quick" {
+            let gap = 63.9 + UserDefaults.standard.double(forKey: "zeroxr.lensGap")
+            let size = 47 + UserDefaults.standard.double(forKey: "zeroxr.lensSize")
+            add("lensinfo", String(format: "Lens %.0f mm · %.0f° · reopen app", gap, size), nil, 0.295, 0.17, 0.42, 0.08, .label)
+            for (i, l) in [("lens:gap-", "Gap −"), ("lens:gap+", "Gap +"), ("lens:size-", "Size −"), ("lens:size+", "Size +")].enumerated() {
+                add(l.0, l.1, nil, 0.295 + CGFloat(i) * 0.173, 0.85, 0.163, 0.11)
+            }
             add("status", status, "wifi", 0.73, 0.17, 0.25, 0.08, .label)
             add("record", "Record", "record.circle", 0.295, 0.3, 0.68, 0.15, .row)
             add("bright:down", "Dimmer", "sun.min.fill", 0.295, 0.52, 0.31, 0.3, .tile)
@@ -346,13 +354,20 @@ final class HomeMenu {
             }
         }
         let minute = Int(Date().timeIntervalSince1970 / 60)
-        panel.set(buttons: b, version: "zerohome|\(page)|\(minute)|\(status)|\(open.map(\.rawValue).joined())|\(recents.map(\.rawValue).joined())")
+        panel.set(buttons: b, version: "zerohome|\(page)|\(minute)|\(status)|\(UserDefaults.standard.double(forKey: "zeroxr.lensGap"))|\(UserDefaults.standard.double(forKey: "zeroxr.lensSize"))|\(open.map(\.rawValue).joined())|\(recents.map(\.rawValue).joined())")
     }
 
     func press(_ id: String) -> Bool {
         if id.hasPrefix("app:"), let kind = WindowKind(rawValue: String(id.dropFirst(4))) { onLaunch?(kind); return true }
         if id.hasPrefix("nav:"), let kind = WindowKind(rawValue: String(id.dropFirst(4))) { onLaunch?(kind); return true }
         if id.hasPrefix("dock:"), let kind = WindowKind(rawValue: String(id.dropFirst(5))) { onLaunch?(kind); return true }
+        if id.hasPrefix("lens:") {
+            let key = id.hasPrefix("lens:gap") ? "zeroxr.lensGap" : "zeroxr.lensSize"
+            let limit = key == "zeroxr.lensGap" ? 8.0 : 10.0
+            let step = id.hasSuffix("+") ? 1.0 : -1.0
+            UserDefaults.standard.set(min(limit, max(-limit, UserDefaults.standard.double(forKey: key) + step)), forKey: key)
+            return false
+        }
         if id.hasPrefix("page:") { page = String(id.dropFirst(5)); return false }
         if id.hasPrefix("world:") { onWorld?(String(id.dropFirst(6))); return false }
         if id.hasPrefix("recent:"), let kind = WindowKind(rawValue: String(id.dropFirst(7))) { onLaunch?(kind); return true }

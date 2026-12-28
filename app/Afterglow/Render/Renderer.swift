@@ -166,7 +166,11 @@ final class Renderer {
         self.settings = settings
         self.thermal = thermal
         self.screen = ScreenMetrics.of(uiScreen)
-        self.lens = LensDistortion(viewer: .afterglowViewer, screenWidthMeters: screen.widthMeters,
+        var viewer = ViewerParams.afterglowViewer
+        viewer.interLensDistance += Float(UserDefaults.standard.double(forKey: "zeroxr.lensGap") / 1000)
+        let angle = Float(47 + UserDefaults.standard.double(forKey: "zeroxr.lensSize"))
+        viewer.leftEyeFieldOfViewAngles = [angle, angle, angle, angle]
+        self.lens = LensDistortion(viewer: viewer, screenWidthMeters: screen.widthMeters,
                                    screenHeightMeters: screen.heightMeters)
         self.cameraToEyes = SIMD3<Float>(settings.cameraToEyesMm) / 1000
         let hands = settings.hands ? HandTracker(hertz: settings.handHz, useDepth: settings.handDepth) : nil

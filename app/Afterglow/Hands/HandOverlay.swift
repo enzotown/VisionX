@@ -148,13 +148,22 @@ struct HandOverlay {
     /// outline goes first, a little larger, so the fill covers it to leave an even edge; it
     /// turns magenta while pinching, with a dot at the pinch point.
     mutating func addHand(_ hand: TrackedHandState, eye: SIMD3<Float>) {
-        let tint = hand.pinched ? SIMD4<Float>(0.45, 0.72, 1, 1) : SIMD4<Float>(0.86, 0.93, 1, 1)
-        let outline = tint * (hand.pinched ? 0.8 : 0.65)
-        let fill = tint * 0.45
-        addHandShape(hand, eye: eye, grow: 0.0035, color: outline)
-        addHandShape(hand, eye: eye, grow: 0, color: fill)
-        if hand.pinched {
-            addSquare(hand.pinchPoint, size: 0.02, eye: eye, color: tint)
+        // A rounded 3D-looking hand: overlapping shaded balls along every bone, far ones first.
+        let base = hand.pinched ? SIMD4<Float>(0.35, 0.62, 1, 1) : SIMD4<Float>(0.66, 0.74, 0.86, 1)
+        var balls: [(centre: SIMD3<Float>, radius: Float)] = []
+        for (a, b) in HandGeometry.bones {
+            for step in 0...6 {
+                let t = Float(step) / 6
+                let radius = Self.jointRadius[a] * (1 - t) + Self.jointRadius[b] * t
+                balls.append((simd_mix(hand.joints[a], hand.joints[b], SIMD3<Float>(repeating: t)), radius * 1.15))
+            }
+        }
+        balls.sort { simd_distance_squared($0.centre, eye) > simd_distance_squared($1.centre, eye) }
+        for ball in balls {
+            let toEye = simd_normalize(eye - ball.centre)
+            addDisc(ball.centre, radius: ball.radius, eye: eye, color: base)
+            let light = ball.centre + toEye * 0.002 + SIMD3<Float>(0, ball.radius * 0.25, 0)
+            addDisc(light, radius: ball.radius * 0.55, eye: eye, color: simd_mix(base, SIMD4<Float>(1, 1, 1, 1), SIMD4<Float>(repeating: 0.35)))
         }
     }
 
