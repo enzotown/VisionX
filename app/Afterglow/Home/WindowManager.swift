@@ -324,7 +324,8 @@ final class HomeMenu {
             guard String(cString: ptr.pointee.ifa_name).hasPrefix("en") else { continue }
             var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
             if getnameinfo(sa, socklen_t(sa.pointee.sa_len), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST) == 0 {
-                address = String(cString: host)
+                let bytes = host.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
+                address = String(decoding: bytes, as: UTF8.self)
                 break
             }
         }
@@ -475,7 +476,7 @@ final class HomeMenu {
         let prefs = ["zeroxr.laser", "zeroxr.accent", "zeroxr.hideLens", "zeroxr.hideBattery", "zeroxr.noBreak"].map { String(UserDefaults.standard.integer(forKey: $0)) }.joined()
         let lensKey = "\(UserDefaults.standard.double(forKey: "zeroxr.lensGap"))|\(UserDefaults.standard.double(forKey: "zeroxr.lensSize"))|\(UserDefaults.standard.object(forKey: "zeroxr.lensDistort") as? Double ?? 100)"
         let handKey = page == "hands" ? "\(liveHands.left)|\(liveHands.right)|\(liveHands.pinch)|\(liveHands.count)|\(liveHands.hz)|\(liveHands.dof)|\(Settings.shared.showHandsLive)" : ""
-        let steamKey = page == "steamvr" ? "\(Self.wifiAddress() ?? "")|\(Self.network.currentPath.status.rawValue)|\(Self.network.currentPath.usesInterfaceType(.wifi))" : ""
+        let steamKey = page == "steamvr" ? "\(Self.wifiAddress() ?? "")|\(String(describing: Self.network.currentPath.status))|\(Self.network.currentPath.usesInterfaceType(.wifi))" : ""
         panel.set(buttons: b, version: "zerohome|\(prefs)|\(notice ?? "")|\(torchOn)|\(page)|\(minute)|\(status)|\(lensKey)|\(handKey)|\(steamKey)|\(open.map(\.rawValue).joined())|\(recents.map(\.rawValue).joined())")
     }
 

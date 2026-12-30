@@ -1101,8 +1101,8 @@ final class Renderer {
             let origin = pointerOrigin
             let forward = pointerDirection
             if windows.window(.home)?.minimized == false, let home {
-                home.liveHands = HandStatus(left: tracked.contains { !$0.isRight }, right: tracked.contains(\.isRight),
-                                            pinch: tracked.contains(\.pinched), count: tracked.count, hz: settings.handHzLive,
+                home.liveHands = HandStatus(left: tracked.contains { !$0.isRight }, right: tracked.contains { $0.isRight },
+                                            pinch: tracked.contains { $0.pinched }, count: tracked.count, hz: settings.handHzLive,
                                             dof: settings.degreesOfFreedom)
                 home.layout(open: windows.windows.map(\.kind))
                 let hit = home.panel.pane.hit(origin: origin, direction: forward)
