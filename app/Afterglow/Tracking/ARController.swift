@@ -80,7 +80,7 @@ final class ARController: NSObject, ARSessionDelegate, CameraSource, @unchecked 
         let configuration = ARWorldTrackingConfiguration()
         // Level planes always, for the floor the games and the dock stand on; walls with the scan.
         configuration.planeDetection = scanning ? [.horizontal, .vertical] : [.horizontal]
-        configuration.isLightEstimationEnabled = false
+        configuration.isLightEstimationEnabled = true
         configuration.environmentTexturing = .none
         configuration.worldAlignment = .gravity
         if let format = chooseFormat() {
@@ -167,6 +167,8 @@ final class ARController: NSObject, ARSessionDelegate, CameraSource, @unchecked 
     func session(_ session: ARSession, didUpdate frame: ARFrame) {
         let pose = PoseSample(timestamp: frame.timestamp, transform: frame.camera.transform)
         predictor.arrived(pose)
+        // Room brightness for the dark-room reminder (about 1000 is a well-lit room).
+        if let light = frame.lightEstimate { UserDefaults.standard.set(Double(light.ambientIntensity), forKey: "zeroxr.ambient") }
         hands?.submit(HandImage(pixelBuffer: frame.capturedImage, timestamp: frame.timestamp, intrinsics: frame.camera.intrinsics,
                                 width: CVPixelBufferGetWidth(frame.capturedImage), height: CVPixelBufferGetHeight(frame.capturedImage),
                                 cameraTransform: frame.camera.transform, sceneDepth: frame.sceneDepth))

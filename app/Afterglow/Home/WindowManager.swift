@@ -2,6 +2,7 @@ import Metal
 import simd
 import SwiftUI
 import Network
+import AVFoundation
 
 /// The kinds of window the app opens; each app is one, and several can be open at once.
 enum WindowKind: String, CaseIterable, Sendable {
@@ -275,6 +276,8 @@ final class HomeMenu {
     var onLock: (() -> Void)?
     var onRecord: (() -> Void)?
     var onQuitGame: (() -> Void)?
+    var notice: String?
+    var onPlay: ((Int) -> Void)?
     var onLensChange: (() -> Void)?
     var recordStart: (() -> Date?)?
     var onWorld: ((String) -> Void)?
@@ -316,7 +319,7 @@ final class HomeMenu {
             b.append(.init(id: id, rect: CGRect(x: x, y: y, width: w, height: h), label: label, icon: icon, style: style, accent: on))
         }
         let status = self.status
-        let nav = [("page:home", "Home", "house.fill"), ("page:library", "Library", "square.grid.2x2.fill"), ("nav:games", "Games", "gamecontroller.fill"),
+        let nav = [("page:home", "Home", "house.fill"), ("page:library", "Library", "square.grid.2x2.fill"), ("page:games", "Games", "gamecontroller.fill"),
                    ("page:worlds", "Worlds", "sun.max.fill"), ("nav:media", "Video", "play.rectangle.fill"), ("nav:files", "Files", "folder.fill"),
                    ("nav:browser", "Browser", "safari.fill"), ("nav:music", "Music", "music.note"), ("store:status", "Store soon", "bag.fill"),
                    ("page:settings", "Settings", "slider.horizontal.3")]
@@ -338,7 +341,16 @@ final class HomeMenu {
             for (i, w) in worlds.enumerated() {
                 add("world:" + w.0, w.1, nil, 0.292 + CGFloat(i % 3) * 0.232, 0.17 + CGFloat(i / 3) * 0.34, 0.224, 0.32)
             }
-            add("nav:places", "All environments", "mountain.2.fill", 0.45, 0.87, 0.36, 0.09)
+            add("nav:places", "My photo & all worlds", "mountain.2.fill", 0.45, 0.87, 0.36, 0.09)
+        } else if page == "games" {
+            // The game library, inside Home. The order matches GameHost's list.
+            let names = ["Paint", "Blobs", "Vacuum", "Toys", "Mini golf", "Coaster", "Portal", "Rhythm",
+                         "Tower", "Glow garden", "Orbital pong", "Skyline drive", "Blocks", "Balloon Pop", "Neon Slash"]
+            let icons = ["paintbrush.pointed.fill", "scope", "wifi", "puzzlepiece.fill", "flag.fill", "gamecontroller.fill", "record.circle", "music.note",
+                         "rectangle.stack.fill", "star.fill", "circle.fill", "forward.fill", "shippingbox.fill", "circle.fill", "xmark"]
+            for (i, name) in names.enumerated() {
+                add("play:\(i)", name, icons[i], 0.292 + CGFloat(i % 5) * 0.138, 0.17 + CGFloat(i / 5) * 0.27, 0.132, 0.25, .tile)
+            }
         } else if page == "settings" {
             let store = UserDefaults.standard, laser = store.bool(forKey: "zeroxr.laser"), accent = store.integer(forKey: "zeroxr.accent")
             add("set:look", "Look + pinch", "eye.fill", 0.295, 0.17, 0.33, 0.11, on: !laser)
@@ -349,11 +361,12 @@ final class HomeMenu {
             add("set:lenswidget", "Lens widget", "eyeglasses", 0.295, 0.47, 0.33, 0.11, on: !store.bool(forKey: "zeroxr.hideLens"))
             add("set:battery", "Battery widget", "wifi", 0.645, 0.47, 0.33, 0.11, on: !store.bool(forKey: "zeroxr.hideBattery"))
             add("page:calibrate", "Lens calibration", "scope", 0.295, 0.62, 0.68, 0.11)
-            add("nav:settings", "All settings", "gearshape.fill", 0.295, 0.77, 0.68, 0.11)
+            add("set:break", "Break reminder", "moon.zzz.fill", 0.295, 0.77, 0.33, 0.11, on: !store.bool(forKey: "zeroxr.noBreak"))
+            add("nav:settings", "All settings", "gearshape.fill", 0.645, 0.77, 0.33, 0.11)
         } else if page == "calibrate" {
             add("page:settings", "Back", "chevron.left", 0.295, 0.85, 0.2, 0.1)
         } else {
-            add("nav:games", "Open games", "play.fill", 0.295, 0.3, 0.68, 0.11, on: true)
+            add("page:games", "Game library", "play.fill", 0.295, 0.3, 0.68, 0.11, on: true)
             for (i, kind) in recents.enumerated() {
                 add("recent:" + kind.rawValue, kind.title, kind.icon, 0.295 + CGFloat(i) * 0.23, 0.55, 0.22, 0.11)
             }
@@ -369,7 +382,18 @@ final class HomeMenu {
         let started = recordStart?()
         let seconds = started.map { max(0, Int(Date().timeIntervalSince($0))) } ?? 0
         add("record", started == nil ? "Record" : String(format: "Stop  %02d:%02d", seconds / 60, seconds % 60),
-            "record.circle", 0.765, 0.30, 0.22, 0.12, on: started != nil)
+            "record.circle", 0.765, 0.30, 0.108, 0.12, on: started != nil)
+        let torchOn = AVCaptureDevice.default(for: .video)?.torchMode == .on
+        add("torch", "Light", "sun.horizon.fill", 0.877, 0.30, 0.108, 0.12, on: torchOn)
+        if let notice {
+            if notice.hasPrefix("It’s dark") {
+                add("status:notice", notice, "eye.fill", 0.295, 0.015, 0.33, 0.11, on: true)
+                add("notice:light", "Turn on light", "sun.max.fill", 0.645, 0.015, 0.2, 0.11, on: true)
+                add("notice:ok", "Cancel", "xmark", 0.855, 0.015, 0.12, 0.11)
+            } else {
+                add("notice:ok", notice, "eye.fill", 0.295, 0.015, 0.68, 0.11, on: true)
+            }
+        }
         add("bright:down", "Dim", "sun.min.fill", 0.765, 0.44, 0.108, 0.15, .tile)
         add("bright:up", "Bright", "sun.max.fill", 0.877, 0.44, 0.108, 0.15, .tile)
         if !UserDefaults.standard.bool(forKey: "zeroxr.hideLens") { for (i, l) in [("lens:gap-", "Gap −"), ("lens:gap+", "Gap +"), ("lens:size-", "Size −"), ("lens:size+", "Size +")].enumerated() {
@@ -377,8 +401,8 @@ final class HomeMenu {
         } }
         if open.contains(.games) { add("quit", "Quit game", "xmark", 0.765, 0.85, 0.22, 0.11) }
         let minute = Int(Date().timeIntervalSince1970 / (started == nil ? 60 : 1))
-        let prefs = ["zeroxr.laser", "zeroxr.accent", "zeroxr.hideLens", "zeroxr.hideBattery"].map { String(UserDefaults.standard.integer(forKey: $0)) }.joined()
-        panel.set(buttons: b, version: "zerohome|\(prefs)|\(page)|\(minute)|\(status)|\(UserDefaults.standard.double(forKey: "zeroxr.lensGap"))|\(UserDefaults.standard.double(forKey: "zeroxr.lensSize"))|\(open.map(\.rawValue).joined())|\(recents.map(\.rawValue).joined())")
+        let prefs = ["zeroxr.laser", "zeroxr.accent", "zeroxr.hideLens", "zeroxr.hideBattery", "zeroxr.noBreak"].map { String(UserDefaults.standard.integer(forKey: $0)) }.joined()
+        panel.set(buttons: b, version: "zerohome|\(prefs)|\(notice ?? "")|\(torchOn)|\(page)|\(minute)|\(status)|\(UserDefaults.standard.double(forKey: "zeroxr.lensGap"))|\(UserDefaults.standard.double(forKey: "zeroxr.lensSize"))|\(open.map(\.rawValue).joined())|\(recents.map(\.rawValue).joined())")
     }
 
     func press(_ id: String) -> Bool {
@@ -396,6 +420,7 @@ final class HomeMenu {
         if id.hasPrefix("set:") {
             let store = UserDefaults.standard
             switch id {
+            case "set:break": store.set(!store.bool(forKey: "zeroxr.noBreak"), forKey: "zeroxr.noBreak")
             case "set:look": store.set(false, forKey: "zeroxr.laser")
             case "set:laser": store.set(true, forKey: "zeroxr.laser")
             case "set:lenswidget": store.set(!store.bool(forKey: "zeroxr.hideLens"), forKey: "zeroxr.hideLens")
@@ -431,6 +456,16 @@ final class HomeMenu {
         if id == "quick:settings" || id.hasPrefix("quick:") { onLaunch?(.settings); return true }
         if id == "lock" { onLock?(); return true }
         if id == "record" { onRecord?(); return false }
+        if id == "notice:ok" { notice = nil; return false }
+        if id.hasPrefix("play:"), let index = Int(id.dropFirst(5)) { onPlay?(index); return true }
+        if id == "torch" || id == "notice:light" {
+            if id == "notice:light" { notice = nil }
+            if let camera = AVCaptureDevice.default(for: .video), camera.hasTorch, (try? camera.lockForConfiguration()) != nil {
+                camera.torchMode = id == "torch" && camera.torchMode == .on ? .off : .on
+                camera.unlockForConfiguration()
+            }
+            return false
+        }
         if id == "quit" { onQuitGame?(); return false }
         if id == "bright:down" || id == "bright:up" {
             let screen = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.screen }.first
@@ -441,7 +476,7 @@ final class HomeMenu {
     }
 
     func render() {
-        let title = page == "settings" ? "Settings" : page == "calibrate" ? "Calibration" : page == "quick" ? "Controls" : page == "library" ? "App Library" : page == "worlds" ? "Worlds" : "Home"
+        let title = page == "games" ? "Games" : page == "settings" ? "Settings" : page == "calibrate" ? "Calibration" : page == "quick" ? "Controls" : page == "library" ? "App Library" : page == "worlds" ? "Worlds" : "Home"
         panel.render(ZeroHomeView(buttons: panel.buttons, hovered: panel.hovered, title: title, clock: Date()))
     }
 }

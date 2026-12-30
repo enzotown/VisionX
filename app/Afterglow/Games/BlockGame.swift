@@ -48,7 +48,18 @@ final class BlockGame: Game {
 
     func draw(into overlay: inout HandOverlay, context: GameContext) {
         if let plate {
-            overlay.addCube(plate - SIMD3<Float>(0, 6, 0), size: 12, color: [0.035, 0.038, 0.05, 1])
+            // The map: a 30 m baseplate with a grid that fades into the dark.
+            func flat(_ x: Float, _ z: Float, _ w: Float, _ d: Float, _ y: Float, _ color: SIMD4<Float>) {
+                let c = plate + SIMD3<Float>(x, y, z)
+                overlay.addQuad(c + [-w / 2, 0, -d / 2], c + [w / 2, 0, -d / 2], c + [w / 2, 0, d / 2], c + [-w / 2, 0, d / 2], color: color)
+            }
+            flat(0, 0, 30, 30, -0.004, [0.035, 0.037, 0.045, 1])
+            for i in -15...15 {
+                let glow = max(0.05, 0.3 - Float(abs(i)) * 0.018)
+                let color: SIMD4<Float> = [glow, glow, glow * 1.2, 1]
+                flat(Float(i), 0, 0.012, 30, 0, color)
+                flat(0, Float(i), 30, 0.012, 0, color)
+            }
         }
         for block in blocks { overlay.addCube(block.centre, size: block.size, color: block.color) }
         if let shaping { overlay.addCube(shaping.centre, size: shaping.size, color: shaping.color * 0.6) }

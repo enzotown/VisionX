@@ -46,6 +46,10 @@ final class Renderer {
     private(set) var recorder: EyeRecorder?
     private(set) var games: GameHost?
     private var menuPinchStart: Double?
+    private var breakClock: Double?
+    private var warnedBattery = false
+    private var darkSince: Double?
+    private var warnedDark = false
     private var laserPoint: SIMD3<Float>?
     private let controllers = Controllers()
     private let watch = WatchReceiver()
@@ -259,6 +263,13 @@ final class Renderer {
         }
         home.onLock = { [weak self] in self?.lock?.lock(reason: "the menu") }
         home.onLensChange = { [weak self] in self?.reloadLens() }
+        home.onPlay = { [weak self] index in
+            guard let self else { return }
+            self.windows?.close(.home)
+            self.launch(WindowKind.games)
+            self.games?.press("game:\(index)")
+            self.windows?.minimize(.games)
+        }
         home.onQuitGame = { [weak self] in self?.games?.press("stop") }
         home.recordStart = { [weak self] in self?.isRecording == true ? self?.recordingSince : nil }
         home.onRecord = { [weak self] in self?.toggleRecording(eye: 0) }
@@ -1132,9 +1143,46 @@ final class Renderer {
         laserPoint = tracked.first(where: \.isRight)?.pinchPoint ?? tracked.first?.pinchPoint
         if UserDefaults.standard.bool(forKey: "zeroxr.laser"), let point = laserPoint {
             let direction = simd_normalize(point - (headInWorld.columns.3.xyz - SIMD3<Float>(0, 0.2, 0)))
-            for step in 1...24 {
-                overlay.addCube(point + direction * (Float(step) * 0.04), size: 0.004, color: [0.3, 0.65, 1, 1])
+            // A solid stick made of two crossed strips that fades out, with a bright tip.
+            let side = simd_normalize(simd_cross(direction, SIMD3<Float>(0, 1, 0)))
+            let up = simd_cross(side, direction)
+            let pinched = tracked.contains { $0.pinched }
+            let glow: Float = pinched ? 1 : 0.7
+            for part in 0..<8 {
+                let a = point + direction * (Float(part) * 0.12), b = a + direction * 0.12
+                let alpha = glow * (1 - Float(part) / 9)
+                let color = SIMD4<Float>(0.35, 0.7, 1, 1) * alpha
+                for across in [side, up] {
+                    let w = across * 0.003
+                    overlay.addQuad(a - w, a + w, b + w, b - w, color: color)
+                }
             }
+            overlay.addCube(point, size: pinched ? 0.016 : 0.01, color: [1, 1, 1, 1])
+        }
+        // Break reminder and low-battery pop-up, shown on top of Home.
+        if breakClock == nil { breakClock = predictTo }
+        if !UserDefaults.standard.bool(forKey: "zeroxr.noBreak"), let started = breakClock, predictTo - started > 25 * 60, !lockedNow {
+            home?.notice = "Time for a short break  ·  OK"
+            breakClock = predictTo
+            launch(WindowKind.home)
+        }
+        // Warn once, after three seconds in a dim room.
+        let ambient = UserDefaults.standard.double(forKey: "zeroxr.ambient")
+        if ambient > 0 && ambient < 250 && !warnedDark && !lockedNow {
+            if darkSince == nil { darkSince = predictTo }
+            if let since = darkSince, predictTo - since > 3 {
+                warnedDark = true
+                home?.notice = "It’s dark: hand tracking may stop"
+                launch(WindowKind.home)
+            }
+        } else {
+            darkSince = nil
+        }
+        let level = UIDevice.current.batteryLevel
+        if !warnedBattery && level >= 0 && level <= 0.15 && !lockedNow {
+            warnedBattery = true
+            home?.notice = "Battery is low  ·  OK"
+            launch(WindowKind.home)
         }
         // Menu gesture: pinch with both hands above eye height for a second. It opens Home, with Record and Quit game.
         let raised = tracked.filter { $0.pinched && $0.pinchPoint.y > headInWorld.columns.3.y + 0.05 }

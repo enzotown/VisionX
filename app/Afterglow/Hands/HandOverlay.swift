@@ -42,6 +42,11 @@ struct HandOverlay {
     }
 
     /// A cube of `size` metres centred at c, each face shaded by its normal.
+    /// A flat four-cornered surface, corners given in order around it.
+    mutating func addQuad(_ a: SIMD3<Float>, _ b: SIMD3<Float>, _ c: SIMD3<Float>, _ d: SIMD3<Float>, color: SIMD4<Float>) {
+        vertices += [a, b, c, a, c, d].map { OverlayVertex(position: $0, color: color) }
+    }
+
     mutating func addCube(_ c: SIMD3<Float>, size: Float, color: SIMD4<Float>) {
         let h = size / 2
         let faces: [(SIMD3<Float>, SIMD3<Float>, SIMD3<Float>, Float)] = [
