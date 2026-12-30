@@ -2,22 +2,33 @@
 # Simulator with warnings as errors, and its unit tests run there. No signing is needed.
 name: CI
 
+# GitHub-hosted macOS runners are not assigned to forks, so on enzotown/VisionX (a fork of
+# brenpoly/CardboardXR) this job would wait 15 minutes and die. The same commit is pushed to
+# the non-fork mirror enzotown/ZeroXR, where the macOS job runs. On VisionX the job is skipped
+# cleanly instead of showing a false red X.
 on:
   workflow_dispatch:   # also started by dependabot-automerge.yml after it merges
   push:
     branches: [main]
-    paths-ignore:
-      - ".github/workflows/build-ipa.yml"
+    paths:
+      - "app/**"
+      - "Tools/**"
       - ".github/workflows/ci.yml"
   pull_request:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   native:
     name: Native app (Simulator build and tests)
+    if: github.repository == 'enzotown/ZeroXR'
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - name: Install xcodegen
@@ -32,8 +43,9 @@ jobs:
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
       - name: Build and test
         run: |
+          set -o pipefail
           xcodebuild -project app/Afterglow.xcodeproj -scheme Afterglow -configuration Debug \
-            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath Builds/ci CODE_SIGNING_ALLOWED=NO test | tail -40
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath Builds/ci CODE_SIGNING_ALLOWED=NO test | tail -60
       - name: Parse the scripts
         run: |
           for script in Tools/*.sh; do zsh -n "$script"; done

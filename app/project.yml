@@ -56,6 +56,9 @@ targets:
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         PRODUCT_BUNDLE_IDENTIFIER: com.wemiller.afterglow
         PRODUCT_NAME: ZeroXR
+        # The Swift module keeps the historical target name: the tests and the Watch link
+        # import it as Afterglow, while the app bundle and display name are ZeroXR.
+        PRODUCT_MODULE_NAME: Afterglow
         # iPhone only. Without this on the target, XcodeGen's preset (iPhone and iPad) wins over
         # the project-wide value above and the app ships with iPad in UIDeviceFamily.
         TARGETED_DEVICE_FAMILY: "1"
@@ -77,6 +80,10 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.wemiller.afterglow.tests
+        # The app bundle is ZeroXR.app (PRODUCT_NAME), not Afterglow.app: XcodeGen derives the
+        # default TEST_HOST from the target name, which never existed on disk.
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/ZeroXR.app/ZeroXR"
+        BUNDLE_LOADER: "$(TEST_HOST)"
   AfterglowWatch:
     type: application
     platform: watchOS
