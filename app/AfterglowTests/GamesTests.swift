@@ -150,9 +150,11 @@ final class GamesTests: XCTestCase {
         let format = AVAudioFormat(standardFormatWithSampleRate: 16000, channels: 1)!
         let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 16)!
         nonisolated(unsafe) let unsafeBuffer = buffer
+        // AVAudioNodeTapBlock is not Sendable; the test itself hands it to one background thread.
+        nonisolated(unsafe) let unsafeTap = tap
         let tapped = expectation(description: "the tap runs off the main thread")
         DispatchQueue.global().async {
-            tap(unsafeBuffer, AVAudioTime(hostTime: 0))
+            unsafeTap(unsafeBuffer, AVAudioTime(hostTime: 0))
             tapped.fulfill()
         }
         await fulfillment(of: [tapped], timeout: 2)
