@@ -170,6 +170,8 @@ struct HandOverlay {
             let light = ball.centre + toEye * 0.002 + SIMD3<Float>(0, ball.radius * 0.25, 0)
             addDisc(light, radius: ball.radius * 0.55, eye: eye, color: simd_mix(base, SIMD4<Float>(1, 1, 1, 1), SIMD4<Float>(repeating: 0.35)))
         }
+        // A magenta dot between thumb and index while pinching, as the silhouette had before.
+        if hand.pinched { addSquare(hand.pinchPoint, size: 0.02, eye: eye, color: Self.pinchColor) }
     }
 
     /// The old wire look: bones and joints, for debugging the tracking itself.

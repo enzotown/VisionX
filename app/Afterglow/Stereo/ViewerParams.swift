@@ -26,7 +26,7 @@ struct ViewerParams: Sendable {
     static let cardboardV2 = ViewerParams(
         vendor: "Google", model: "Cardboard",
         screenToLensDistance: 0.0393, interLensDistance: 0.0639,
-        leftEyeFieldOfViewAngles: [47, 47, 47, 47],
+        leftEyeFieldOfViewAngles: [60, 60, 60, 60],
         verticalAlignment: .bottom, trayToLensDistance: 0.035,
         distortionCoefficients: [0.3358, 0.5535])
 
@@ -35,7 +35,7 @@ struct ViewerParams: Sendable {
     static let afterglowViewer = ViewerParams(
         vendor: "Afterglow", model: "Afterglow Viewer",
         screenToLensDistance: 0.0393, interLensDistance: 0.0639,
-        leftEyeFieldOfViewAngles: [47, 47, 47, 47],
+        leftEyeFieldOfViewAngles: [60, 60, 60, 60],
         verticalAlignment: .center, trayToLensDistance: 0.035,
         distortionCoefficients: [0.3358, 0.5535])
 }

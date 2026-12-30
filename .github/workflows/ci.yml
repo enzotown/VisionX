@@ -44,8 +44,13 @@ jobs:
       - name: Build and test
         run: |
           set -o pipefail
-          xcodebuild -project app/Afterglow.xcodeproj -scheme Afterglow -configuration Debug \
-            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath Builds/ci CODE_SIGNING_ALLOWED=NO test | tail -60
+          if xcodebuild -project app/Afterglow.xcodeproj -scheme Afterglow -configuration Debug \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath Builds/ci CODE_SIGNING_ALLOWED=NO test > /tmp/xcodebuild.log 2>&1; then
+            grep -E "Executed [0-9]+ tests|TEST SUCCEEDED" /tmp/xcodebuild.log | tail -8
+          else
+            grep -nE "Test Case.*failed|error:|XCTAssert|Testing failed|Failing tests" /tmp/xcodebuild.log | tail -50
+            exit 1
+          fi
       - name: Parse the scripts
         run: |
           for script in Tools/*.sh; do zsh -n "$script"; done
