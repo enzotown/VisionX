@@ -329,10 +329,10 @@ final class HomeMenu {
         }
         let recents = (UserDefaults.standard.stringArray(forKey: Self.recentKey) ?? []).compactMap { WindowKind(rawValue: $0) }
         if page == "library" {
-            let apps = [("youtube", "play.rectangle.fill", "YouTube"), ("tiktok", "music.note", "TikTok"), ("discord", "bubble.left.and.bubble.right.fill", "Discord"),
-                        ("wx", "message.fill", "WX Chat"), ("spotify", "waveform", "Spotify"), ("twitch", "video.fill", "Twitch"),
-                        ("roblox", "gamecontroller.fill", "Roblox"), ("netflix", "play.tv.fill", "Netflix"), ("prime", "film.fill", "Prime Video"),
-                        ("instagram", "camera.fill", "Instagram"), ("reddit", "bubble.left.fill", "Reddit"), ("itch", "puzzlepiece.fill", "itch.io")]
+            let apps = [("youtube", "icon3d-play", "YouTube"), ("tiktok", "icon3d-music", "TikTok"), ("discord", "icon3d-chat-bubble", "Discord"),
+                        ("wx", "icon3d-chat-text", "WX Chat"), ("spotify", "icon3d-headphone", "Spotify"), ("twitch", "icon3d-video-cam", "Twitch"),
+                        ("roblox", "icon3d-cube", "Roblox"), ("netflix", "icon3d-picture", "Netflix"), ("prime", "icon3d-video-cam", "Prime Video"),
+                        ("instagram", "icon3d-camera", "Instagram"), ("reddit", "icon3d-chat", "Reddit"), ("itch", "icon3d-puzzle", "itch.io")]
             for (i, app) in apps.enumerated() {
                 add("webapp:" + app.0, app.2, app.1, 0.292 + CGFloat(i % 4) * 0.174, 0.17 + CGFloat(i / 4) * 0.27, 0.164, 0.25, .tile)
             }
@@ -347,8 +347,8 @@ final class HomeMenu {
             // The game library, inside Home. The order matches GameHost's list.
             let names = ["Paint", "Blobs", "Vacuum", "Toys", "Mini golf", "Coaster", "Portal", "Rhythm",
                          "Tower", "Glow garden", "Orbital pong", "Skyline drive", "Blocks", "Balloon Pop", "Neon Slash"]
-            let icons = ["paintbrush.pointed.fill", "scope", "wifi", "puzzlepiece.fill", "flag.fill", "gamecontroller.fill", "record.circle", "music.note",
-                         "rectangle.stack.fill", "star.fill", "circle.fill", "forward.fill", "shippingbox.fill", "circle.fill", "xmark"]
+            let icons = ["icon3d-painting-brush", "icon3d-target", "icon3d-bulb", "icon3d-puzzle", "icon3d-flag", "icon3d-trophy", "icon3d-magic-trick", "icon3d-music",
+                         "icon3d-bookmark", "icon3d-star", "icon3d-sphere", "icon3d-rocket", "icon3d-cube", "icon3d-gift", "icon3d-play"]
             for (i, name) in names.enumerated() {
                 add("play:\(i)", name, icons[i], 0.292 + CGFloat(i % 5) * 0.138, 0.17 + CGFloat(i / 5) * 0.27, 0.132, 0.25, .tile)
             }
@@ -381,18 +381,18 @@ final class HomeMenu {
             add("lens:reset", "Reset lens", "arrow.counterclockwise", 0.292, 0.63, 0.33, 0.09)
             add("open:settings", "Back", "chevron.left", 0.642, 0.63, 0.33, 0.09)
         } else {
-            add("hero:games", "Game library", "play.fill", 0.292, 0.165, 0.68, 0.13, on: true)
-            let quick = [("quick:browser", "Browser", "safari.fill"), ("quick:media", "Video", "play.rectangle.fill"), ("quick:files", "Files", "folder.fill"), ("quick:music", "Music", "music.note"), ("quick:places", "Places", "mountain.2.fill")]
-            for (i, app) in quick.enumerated() {
-                add(app.0, app.1, app.2, 0.292 + CGFloat(i) * 0.137, 0.32, 0.128, 0.155, .tile)
-            }
-            let worlds = [("mountain-lake-dawn", "Lake Dawn"), ("japanese-garden-autumn", "Garden"), ("treehouse-night", "Treehouse")]
+            let worlds = [("mountain-lake-dawn", "Lake Dawn"), ("japanese-garden-autumn", "Garden"), ("treehouse-night", "Treehouse"),
+                          ("space-station", "Space Station"), ("zero-lounge", "Zero Lounge"), ("beach-bungalows-sunset", "Sunset Beach")]
             for (i, w) in worlds.enumerated() {
-                add("world:" + w.0, w.1, nil, 0.292 + CGFloat(i) * 0.23, 0.50, 0.22, 0.20)
+                add("world:" + w.0, w.1, nil, 0.292 + CGFloat(i % 3) * 0.23, 0.165 + CGFloat(i / 3) * 0.245, 0.22, 0.215)
             }
-            add("open:library", "App library", "square.grid.2x2.fill", 0.292, 0.725, 0.33, 0.09)
-            add("open:worlds", "Worlds", "sun.max.fill", 0.642, 0.725, 0.33, 0.09)
-            add("open:settings", "Quick settings", "slider.horizontal.3", 0.292, 0.84, 0.68, 0.085)
+            let quick = [("quick:browser", "Browser", "icon3d-sphere"), ("quick:media", "Video", "icon3d-video-cam"), ("quick:files", "Files", "icon3d-picture"), ("quick:music", "Music", "icon3d-music"), ("quick:places", "Places", "icon3d-map-pin")]
+            for (i, app) in quick.enumerated() {
+                add(app.0, app.1, app.2, 0.292 + CGFloat(i) * 0.137, 0.665, 0.128, 0.14, .tile)
+            }
+            add("open:library", "Library", "icon3d-bookmark", 0.292, 0.84, 0.22, 0.085)
+            add("open:worlds", "Worlds", "icon3d-rocket", 0.522, 0.84, 0.22, 0.085)
+            add("open:settings", "Settings", "icon3d-tools", 0.752, 0.84, 0.22, 0.085)
         }
         // Squeeze the page to the left, to leave room for the separate quick-settings island.
         b = b.map { button -> ScenePanel.Button in

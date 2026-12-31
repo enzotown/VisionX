@@ -169,15 +169,21 @@ struct ZeroHomeView: View {
 
     private func worldTile(_ button: ScenePanel.Button, _ r: CGRect) -> some View {
         let lit = hovered == button.id
-        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
-        return ZStack(alignment: .bottomLeading) {
-            if let image = Self.world(String(button.id.dropFirst(6))) {
-                Image(uiImage: image).resizable().aspectRatio(contentMode: .fill).frame(width: r.width, height: r.height).clipped()
-            } else {
-                LinearGradient(colors: [Color(red: 0.16, green: 0.24, blue: 0.40), Color(red: 0.08, green: 0.11, blue: 0.20)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        let labelH = max(40, r.height * 0.24)
+        return VStack(spacing: 0) {
+            ZStack {
+                if let image = Self.world(String(button.id.dropFirst(6))) {
+                    Image(uiImage: image).resizable().aspectRatio(contentMode: .fill).frame(width: r.width, height: r.height - labelH).clipped()
+                } else {
+                    LinearGradient(colors: [Color(red: 0.16, green: 0.24, blue: 0.40), Color(red: 0.08, green: 0.11, blue: 0.20)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                }
             }
-            LinearGradient(colors: [.clear, .black.opacity(0.78)], startPoint: .center, endPoint: .bottom)
-            Text(button.label).font(.system(size: 25, weight: .semibold)).padding(16)
+            .frame(width: r.width, height: r.height - labelH)
+            .clipped()
+            Text(button.label).font(.system(size: max(18, min(24, labelH * 0.48)), weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
+                .frame(width: r.width, height: labelH, alignment: .leading).padding(.horizontal, 14)
+                .background(lit ? cardHover : card)
         }
         .frame(width: r.width, height: r.height)
         .clipShape(shape)
@@ -202,7 +208,7 @@ struct ZeroHomeView: View {
             VStack(spacing: 10) {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(button.accent ? accent : Color.white.opacity(0.08))
-                    .overlay(ZeroIcon(name: button.icon ?? "square.grid.2x2.fill", size: r.height * 0.22).foregroundStyle(.white))
+                    .overlay(Group { if let icon = button.icon, icon.hasPrefix("icon3d-") { Image(icon).resizable().scaledToFit().frame(width: r.height * 0.34, height: r.height * 0.34) } else { ZeroIcon(name: button.icon ?? "square.grid.2x2.fill", size: r.height * 0.22).foregroundStyle(.white) } })
                     .frame(width: r.height * 0.36, height: r.height * 0.36)
                 Text(button.label).font(.system(size: max(19, min(24, r.height * 0.15)), weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
             }
@@ -240,7 +246,7 @@ struct ZeroHomeView: View {
                     let side = min(50, max(38, r.width * 0.18))
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(button.accent ? Color.white.opacity(0.20) : Color.white.opacity(0.08))
-                        .overlay(ZeroIcon(name: icon, size: side * 0.54).foregroundStyle(.white))
+                        .overlay(Group { if icon.hasPrefix("icon3d-") { Image(icon).resizable().scaledToFit().frame(width: side * 0.82, height: side * 0.82) } else { ZeroIcon(name: icon, size: side * 0.54).foregroundStyle(.white) } })
                         .frame(width: side, height: side)
                 }
                 Text(button.label).font(.system(size: max(20, min(30, r.height * 0.36, r.width * 0.11)), weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
