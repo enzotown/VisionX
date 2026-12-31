@@ -238,7 +238,7 @@ struct ZeroHomeView: View {
         if isControl(button) {
             // Control Center quick toggles: round glass button with the name beneath.
             let d = min(r.width * 0.72, r.height * 0.68)
-            return VStack(spacing: 8) {
+            return AnyView(VStack(spacing: 8) {
                 Circle()
                     .fill(button.accent ? AnyShapeStyle(LinearGradient(colors: [color, color.opacity(0.68)], startPoint: .topLeading, endPoint: .bottomTrailing)) : AnyShapeStyle(Color.white.opacity(lit ? 0.20 : 0.09)))
                     .overlay(Circle().strokeBorder(.white.opacity(lit ? 0.85 : 0.18), lineWidth: lit ? 3 : 1.5))
@@ -248,10 +248,10 @@ struct ZeroHomeView: View {
                 Text(button.label).font(.system(size: max(15, min(21, r.height * 0.19)), weight: .semibold, design: .rounded))
                     .lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(.white.opacity(0.9))
             }
-            .frame(width: r.width, height: r.height)
+            .frame(width: r.width, height: r.height))
         }
         let shape = RoundedRectangle(cornerRadius: min(28, r.height * 0.22), style: .continuous)
-        return VStack(spacing: 12) {
+        return AnyView(VStack(spacing: 12) {
             RoundedRectangle(cornerRadius: min(22, r.height * 0.16), style: .continuous)
                 .fill(button.accent ? AnyShapeStyle(LinearGradient(colors: [color, color.opacity(0.66)], startPoint: .topLeading, endPoint: .bottomTrailing)) : AnyShapeStyle(Color.white.opacity(lit ? 0.18 : 0.09)))
                 .overlay(ZeroIcon(name: button.icon ?? "square.grid.2x2.fill", size: r.height * 0.20).foregroundStyle(.white))
@@ -263,7 +263,7 @@ struct ZeroHomeView: View {
         .frame(width: r.width, height: r.height)
         .background(LinearGradient(colors: [.white.opacity(lit ? 0.17 : 0.075), .white.opacity(0.03)], startPoint: .topLeading, endPoint: .bottomTrailing), in: shape)
         .overlay(shape.strokeBorder(lit ? color : Color.white.opacity(0.11), lineWidth: lit ? 3 : 1.5))
-        .shadow(color: lit ? color.opacity(0.32) : .black.opacity(0.22), radius: 16, y: 6)
+        .shadow(color: lit ? color.opacity(0.32) : .black.opacity(0.22), radius: 16, y: 6))
     }
 
     private func row(_ button: ScenePanel.Button, _ r: CGRect) -> some View {
@@ -271,7 +271,7 @@ struct ZeroHomeView: View {
         let color = accent
         let shape = RoundedRectangle(cornerRadius: min(20, r.height * 0.34), style: .continuous)
         if isSide(button) {
-            return HStack(spacing: 16) {
+            return AnyView(HStack(spacing: 16) {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(button.accent ? Color.white.opacity(0.22) : Color.white.opacity(lit ? 0.16 : 0.08))
                     .overlay(ZeroIcon(name: button.icon ?? "circle.fill", size: 24).foregroundStyle(.white))
@@ -283,19 +283,19 @@ struct ZeroHomeView: View {
             .frame(width: r.width, height: r.height)
             .background(button.accent ? AnyShapeStyle(LinearGradient(colors: [color, color.opacity(0.72)], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(Color.white.opacity(lit ? 0.14 : 0.035)), in: shape)
             .overlay(shape.strokeBorder(button.accent ? Color.white.opacity(0.30) : Color.white.opacity(lit ? 0.28 : 0.07), lineWidth: lit || button.accent ? 2.5 : 1))
-            .shadow(color: button.accent ? color.opacity(0.50) : .clear, radius: 18, y: 5)
+            .shadow(color: button.accent ? color.opacity(0.50) : .clear, radius: 18, y: 5))
         }
         if isControl(button) {
-            return HStack(spacing: 8) {
+            return AnyView(HStack(spacing: 8) {
                 if let icon = button.icon { ZeroIcon(name: icon, size: min(24, r.height * 0.34)) }
                 Text(button.label).font(.system(size: max(18, min(26, r.height * 0.34)), weight: .semibold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.55)
             }
             .frame(width: r.width, height: r.height)
             .background(Color.white.opacity(button.accent ? 0.20 : lit ? 0.16 : 0.07), in: shape)
             .overlay(shape.strokeBorder(button.accent ? color : Color.white.opacity(lit ? 0.5 : 0.12), lineWidth: button.accent || lit ? 2.5 : 1))
-            .shadow(color: button.accent ? color.opacity(0.4) : .clear, radius: 14, y: 4)
+            .shadow(color: button.accent ? color.opacity(0.4) : .clear, radius: 14, y: 4))
         }
-        return HStack(spacing: 18) {
+        return AnyView(HStack(spacing: 18) {
             if let icon = button.icon {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(button.accent ? Color.white.opacity(0.22) : Color.white.opacity(0.09))
@@ -310,7 +310,7 @@ struct ZeroHomeView: View {
         .frame(width: r.width, height: r.height)
         .background(button.accent ? AnyShapeStyle(LinearGradient(colors: [color, color.opacity(0.70)], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(LinearGradient(colors: [.white.opacity(lit ? 0.16 : 0.075), .white.opacity(0.03)], startPoint: .topLeading, endPoint: .bottomTrailing)), in: shape)
         .overlay(shape.strokeBorder(button.accent ? Color.white.opacity(0.28) : Color.white.opacity(lit ? 0.5 : 0.10), lineWidth: lit || button.accent ? 2.5 : 1))
-        .shadow(color: button.accent ? color.opacity(0.42) : .black.opacity(lit ? 0.3 : 0), radius: 18, y: 6)
+        .shadow(color: button.accent ? color.opacity(0.42) : .black.opacity(lit ? 0.3 : 0), radius: 18, y: 6))
     }
 
     private func labelRow(_ button: ScenePanel.Button, _ r: CGRect) -> some View {
