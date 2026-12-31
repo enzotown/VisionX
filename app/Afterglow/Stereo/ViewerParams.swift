@@ -26,7 +26,7 @@ struct ViewerParams: Sendable {
     static let cardboardV2 = ViewerParams(
         vendor: "Google", model: "Cardboard",
         screenToLensDistance: 0.0393, interLensDistance: 0.0639,
-        leftEyeFieldOfViewAngles: [60, 60, 60, 60],
+        leftEyeFieldOfViewAngles: [47, 47, 47, 47],
         verticalAlignment: .bottom, trayToLensDistance: 0.035,
         distortionCoefficients: [0.3358, 0.5535])
 
@@ -35,7 +35,32 @@ struct ViewerParams: Sendable {
     static let afterglowViewer = ViewerParams(
         vendor: "Afterglow", model: "Afterglow Viewer",
         screenToLensDistance: 0.0393, interLensDistance: 0.0639,
-        leftEyeFieldOfViewAngles: [60, 60, 60, 60],
+        leftEyeFieldOfViewAngles: [47, 47, 47, 47],
         verticalAlignment: .center, trayToLensDistance: 0.035,
         distortionCoefficients: [0.3358, 0.5535])
+}
+
+extension ViewerParams {
+    /// The headset picked on the start screen or in Settings, with the Gap and Size fine-tuning.
+    static func chosen() -> ViewerParams {
+        let store = UserDefaults.standard
+        var viewer: ViewerParams
+        switch store.integer(forKey: "zeroxr.headset") {
+        case 1:
+            // Gear VR: an estimate from owners' own measurements, not an official Samsung profile.
+            viewer = .afterglowViewer
+            viewer.screenToLensDistance = 0.040
+            viewer.interLensDistance = 0.062
+            viewer.distortionCoefficients = [0.21, 0.21]
+        case 2:
+            viewer = .afterglowViewer
+        default:
+            // Cardboard with round lenses: Google's Cardboard v2 profile.
+            viewer = .cardboardV2
+        }
+        viewer.interLensDistance += Float(store.double(forKey: "zeroxr.lensGap") / 1000)
+        let angle = Float(47 + store.double(forKey: "zeroxr.lensSize"))
+        viewer.leftEyeFieldOfViewAngles = [angle, angle, angle, angle]
+        return viewer
+    }
 }

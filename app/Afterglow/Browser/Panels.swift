@@ -86,16 +86,15 @@ final class ScenePanel {
 /// is under about 1.5 degrees tall at its usual distance (the first phone round, 2026-11-07,
 /// found the earlier sizes unreadable), so each panel shows few things, large.
 enum PanelStyle {
-    // Horizon-style palette: deep navy glass, crisp white type and one clean blue accent.
-    static let background = Color(red: 0.018, green: 0.028, blue: 0.055).opacity(0.95)
-    static let glassTop = Color(red: 0.105, green: 0.135, blue: 0.195).opacity(0.96)
-    static let glassBottom = Color(red: 0.032, green: 0.045, blue: 0.078).opacity(0.97)
-    static let rim = Color.white.opacity(0.14)
-    static let key = Color(red: 0.08, green: 0.42, blue: 0.92)
-    static let keyHover = Color(red: 0.20, green: 0.56, blue: 1.0)
+    static let background = Color(red: 0.025, green: 0.035, blue: 0.075).opacity(0.94)
+    static let glassTop = Color(red: 0.23, green: 0.23, blue: 0.24).opacity(0.94)
+    static let glassBottom = Color(red: 0.14, green: 0.14, blue: 0.15).opacity(0.96)
+    static let rim = Color.white.opacity(0.16)
+    static let key = Color(red: 0.0, green: 0.40, blue: 0.75)
+    static let keyHover = Color(red: 0.16, green: 0.57, blue: 0.96)
     static let text = Color.white
-    static let dim = Color.white.opacity(0.64)
-    static let accent = Color(red: 0.42, green: 0.70, blue: 1.0)
+    static let dim = Color.white.opacity(0.58)
+    static let accent = Color(red: 0.43, green: 0.57, blue: 1.0)
     static let pink = Color(red: 0.52, green: 0.36, blue: 1.0)
     static let font: Font.Design = .rounded
 

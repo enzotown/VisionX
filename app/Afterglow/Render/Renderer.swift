@@ -172,7 +172,8 @@ final class Renderer {
         self.settings = settings
         self.thermal = thermal
         self.screen = ScreenMetrics.of(uiScreen)
-        self.lens = LensDistortion(viewer: Self.configuredViewer(), screenWidthMeters: screen.widthMeters,
+        let viewer = ViewerParams.chosen()
+        self.lens = LensDistortion(viewer: viewer, screenWidthMeters: screen.widthMeters,
                                    screenHeightMeters: screen.heightMeters)
         self.cameraToEyes = SIMD3<Float>(settings.cameraToEyesMm) / 1000
         let hands = settings.hands ? HandTracker(hertz: settings.handHz, useDepth: settings.handDepth) : nil
@@ -259,7 +260,6 @@ final class Renderer {
         }
         home.onLock = { [weak self] in self?.lock?.lock(reason: "the menu") }
         home.onLensChange = { [weak self] in self?.reloadLens() }
-        home.onRecentre = { [weak self] in self?.recentre() }
         home.onPlay = { [weak self] index in
             guard let self else { return }
             self.windows?.close(.home)
@@ -460,24 +460,11 @@ final class Renderer {
         recordingSince = Date()
     }
 
-    /// The viewer from the saved lens tuning: lens gap (mm), field of view (degrees) and a
-    /// distortion strength percent (100 is the Cardboard v2 curve; lower for flatter lenses).
-    static func configuredViewer() -> ViewerParams {
-        var viewer = ViewerParams.afterglowViewer
-        viewer.interLensDistance += Float(UserDefaults.standard.double(forKey: "zeroxr.lensGap") / 1000)
-        let angle = Float(min(75, max(30, 60 + UserDefaults.standard.double(forKey: "zeroxr.lensSize"))))
-        viewer.leftEyeFieldOfViewAngles = [angle, angle, angle, angle]
-        let stored = UserDefaults.standard.object(forKey: "zeroxr.lensDistort") as? Double ?? 100
-        let strength = Float(min(200, max(0, stored)) / 100)
-        viewer.distortionCoefficients = viewer.distortionCoefficients.map { $0 * strength }
-        return viewer
-    }
-
-    /// Rebuilds the lens warp right away, from the Gap, Size and Curve settings.
+    /// Rebuilds the lens warp right away, from the Gap and Size settings.
     func reloadLens() {
-        lens = LensDistortion(viewer: Self.configuredViewer(), screenWidthMeters: screen.widthMeters, screenHeightMeters: screen.heightMeters)
+        let viewer = ViewerParams.chosen()
+        lens = LensDistortion(viewer: viewer, screenWidthMeters: screen.widthMeters, screenHeightMeters: screen.heightMeters)
         buildDistortionMesh()
-        log("[Stereo] Lens warp rebuilt: gap \(UserDefaults.standard.double(forKey: "zeroxr.lensGap")) mm, size \(UserDefaults.standard.double(forKey: "zeroxr.lensSize")) deg, curve \(UserDefaults.standard.object(forKey: "zeroxr.lensDistort") as? Double ?? 100)%")
     }
 
     var isRecording: Bool { recorder?.isRecording ?? false }
@@ -1101,9 +1088,6 @@ final class Renderer {
             let origin = pointerOrigin
             let forward = pointerDirection
             if windows.window(.home)?.minimized == false, let home {
-                home.liveHands = HandStatus(left: tracked.contains { !$0.isRight }, right: tracked.contains { $0.isRight },
-                                            pinch: tracked.contains { $0.pinched }, count: tracked.count, hz: settings.handHzLive,
-                                            dof: settings.degreesOfFreedom)
                 home.layout(open: windows.windows.map(\.kind))
                 let hit = home.panel.pane.hit(origin: origin, direction: forward)
                 _ = home.panel.hover(hit?.uv)

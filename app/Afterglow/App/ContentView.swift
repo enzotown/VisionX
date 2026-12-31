@@ -4,7 +4,7 @@ import SwiftUI
 struct ContentView: View {
     @StateObject private var settings = Settings.shared
     @StateObject private var model = StereoModel()
-    @AppStorage("zeroxr.hasCompletedWelcome") private var hasCompletedWelcome = false
+    @AppStorage("zeroxr.hasPickedHeadset") private var hasCompletedWelcome = false
 
     var body: some View {
         // Keep the Metal view's size unchanged; the welcome is a full-screen overlay.
@@ -48,6 +48,7 @@ struct ContentView: View {
 private struct WelcomeScreen: View {
     let onGetStarted: () -> Void
     @State private var written = false
+    @AppStorage("zeroxr.headset") private var headset = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -80,6 +81,17 @@ private struct WelcomeScreen: View {
                     .font(.system(size: 15, weight: .regular, design: .default))
                     .foregroundStyle(.white.opacity(0.48))
                     .padding(.top, 2)
+
+                Text("Which headset do you have?")
+                    .font(.system(size: 15, weight: .medium)).foregroundStyle(.white)
+                Picker("Headset", selection: $headset) {
+                    Text("Cardboard").tag(0)
+                    Text("Gear VR").tag(1)
+                    Text("Original").tag(2)
+                }
+                .pickerStyle(.segmented)
+                .environment(\.colorScheme, .dark)
+                .frame(maxWidth: 360)
 
                 Button(action: onGetStarted) {
                     Text("Get Started")

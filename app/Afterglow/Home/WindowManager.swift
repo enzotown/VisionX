@@ -3,7 +3,6 @@ import simd
 import SwiftUI
 import Network
 import AVFoundation
-import Darwin
 
 /// The kinds of window the app opens; each app is one, and several can be open at once.
 enum WindowKind: String, CaseIterable, Sendable {
@@ -268,23 +267,11 @@ final class WindowManager {
     }
 }
 
-/// What the hands are doing this frame, for the Home menu's Hands check page.
-struct HandStatus: Equatable, Sendable {
-    var left = false
-    var right = false
-    var pinch = false
-    var count = 0
-    var hz = 20
-    var dof = 6
-}
-
 /// The Home menu: the apps as tiles, the open windows, and a lock button.
 @MainActor
 final class HomeMenu {
     let panel: ScenePanel
     var onLaunch: ((WindowKind) -> Void)?
-    var onRecentre: (() -> Void)?
-    var liveHands = HandStatus()
     var onOpenWebApp: ((String) -> Void)?
     var onLock: (() -> Void)?
     var onRecord: (() -> Void)?
@@ -311,27 +298,6 @@ final class HomeMenu {
         UserDefaults.standard.set(Array(new.prefix(3)), forKey: recentKey)
     }
 
-    /// The iPhone's IPv4 address on the Wi-Fi interface, for the future PC streamer to reach.
-    private static func wifiAddress() -> String? {
-        var address: String?
-        var ifaddr: UnsafeMutablePointer<ifaddrs>?
-        guard getifaddrs(&ifaddr) == 0, let first = ifaddr else { return nil }
-        defer { freeifaddrs(ifaddr) }
-        for ptr in sequence(first: first, next: { $0.pointee.ifa_next }) {
-            guard let sa = ptr.pointee.ifa_addr else { continue }
-            let flags = Int32(ptr.pointee.ifa_flags)
-            guard (flags & IFF_UP) != 0, (flags & IFF_LOOPBACK) == 0, sa.pointee.sa_family == UInt8(AF_INET) else { continue }
-            guard String(cString: ptr.pointee.ifa_name).hasPrefix("en") else { continue }
-            var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
-            if getnameinfo(sa, socklen_t(sa.pointee.sa_len), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST) == 0 {
-                let bytes = host.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
-                address = String(decoding: bytes, as: UTF8.self)
-                break
-            }
-        }
-        return address
-    }
-
     private var status: String {
         let path = Self.network.currentPath
         let link = path.status != .satisfied ? "Offline" : path.usesInterfaceType(.wifi) ? "Wi-Fi" : path.usesInterfaceType(.cellular) ? "Cellular" : "Online"
@@ -353,14 +319,12 @@ final class HomeMenu {
             b.append(.init(id: id, rect: CGRect(x: x, y: y, width: w, height: h), label: label, icon: icon, style: style, accent: on))
         }
         let status = self.status
-        let settings = Settings.shared
-        let activePage = page == "hands" || page == "calibrate" ? "home" : page
         let nav = [("page:home", "Home", "house.fill"), ("page:library", "Library", "square.grid.2x2.fill"), ("page:games", "Games", "gamecontroller.fill"),
                    ("page:worlds", "Worlds", "sun.max.fill"), ("nav:media", "Video", "play.rectangle.fill"), ("nav:files", "Files", "folder.fill"),
-                   ("nav:browser", "Browser", "safari.fill"), ("nav:music", "Music", "music.note"), ("page:steamvr", "SteamVR soon", "link"),
+                   ("nav:browser", "Browser", "safari.fill"), ("nav:music", "Music", "music.note"), ("store:status", "Store soon", "bag.fill"),
                    ("page:settings", "Settings", "slider.horizontal.3")]
         for (i, n) in nav.enumerated() {
-            add(n.0, n.1, n.2, 0.015, 0.27 + CGFloat(i) * 0.065, 0.245, 0.061, on: n.0 == "page:" + activePage)
+            add(n.0, n.1, n.2, 0.015, 0.27 + CGFloat(i) * 0.065, 0.245, 0.061, on: n.0 == "page:" + page)
         }
         let recents = (UserDefaults.standard.stringArray(forKey: Self.recentKey) ?? []).compactMap { WindowKind(rawValue: $0) }
         if page == "library" {
@@ -389,6 +353,9 @@ final class HomeMenu {
             }
         } else if page == "settings" {
             let store = UserDefaults.standard, laser = store.bool(forKey: "zeroxr.laser"), accent = store.integer(forKey: "zeroxr.accent")
+            for (i, name) in ["Cardboard", "Gear VR", "Original"].enumerated() {
+                add("set:headset\(i)", name, nil, 0.295 + CGFloat(i) * 0.23, 0.875, 0.22, 0.1, on: store.integer(forKey: "zeroxr.headset") == i)
+            }
             add("set:look", "Look + pinch", "eye.fill", 0.295, 0.17, 0.33, 0.11, on: !laser)
             add("set:laser", "Hand laser + pinch", "hand.raised.fill", 0.645, 0.17, 0.33, 0.11, on: laser)
             for (i, name) in ["Blue", "Purple", "Green", "Orange"].enumerated() {
@@ -400,47 +367,11 @@ final class HomeMenu {
             add("set:break", "Break reminder", "moon.zzz.fill", 0.295, 0.77, 0.33, 0.11, on: !store.bool(forKey: "zeroxr.noBreak"))
             add("nav:settings", "All settings", "gearshape.fill", 0.645, 0.77, 0.33, 0.11)
         } else if page == "calibrate" {
-            let gap = UserDefaults.standard.double(forKey: "zeroxr.lensGap")
-            let size = UserDefaults.standard.double(forKey: "zeroxr.lensSize")
-            let curve = UserDefaults.standard.object(forKey: "zeroxr.lensDistort") as? Double ?? 100
-            add("lens:gap-", "Gap −", "minus", 0.295, 0.55, 0.16, 0.10)
-            add("lens:gap+", "Gap +", "plus", 0.46, 0.55, 0.16, 0.10)
-            add("lens:size-", "Size −", "minus", 0.625, 0.55, 0.16, 0.10)
-            add("lens:size+", "Size +", "plus", 0.79, 0.55, 0.16, 0.10)
-            add("lens:distort-", "Curve −", "minus", 0.295, 0.675, 0.33, 0.105)
-            add("lens:distort+", "Curve +", "plus", 0.645, 0.675, 0.33, 0.105)
-            add("lens:values", String(format: "Gap %+.0f mm · Size %+.0f° · Curve %.0f%%", gap, size, curve), "scope", 0.295, 0.79, 0.68, 0.07, .label)
-            add("lens:reset", "Reset lens", "arrow.counterclockwise", 0.295, 0.875, 0.33, 0.095)
-            add("page:home", "Back", "chevron.left", 0.645, 0.875, 0.33, 0.095)
-        } else if page == "hands" {
-            let h = liveHands
-            add("hand:left", "Left hand", "hand.raised.fill", 0.295, 0.16, 0.21, 0.24, .tile, on: h.left)
-            add("hand:right", "Right hand", "hand.raised.fill", 0.53, 0.16, 0.21, 0.24, .tile, on: h.right)
-            add("hand:pinch", "Pinch", "hand.pinch.fill", 0.765, 0.16, 0.21, 0.24, .tile, on: h.pinch)
-            add("set:showhands", "Show hands", "eye.fill", 0.295, 0.43, 0.21, 0.24, .tile, on: settings.showHandsLive)
-            add("handhz:-", "Rate −", "minus", 0.53, 0.43, 0.21, 0.24, .tile)
-            add("handhz:+", "Rate +", "plus", 0.765, 0.43, 0.21, 0.24, .tile)
-            add("hand:recentre", "Recentre", "scope", 0.295, 0.70, 0.33, 0.13)
-            add("page:home", "Back", "chevron.left", 0.645, 0.70, 0.33, 0.13)
-            add("hand:live", "\(h.count)/2 hands · \(h.hz)/s · \(h.dof == 3 ? "3DoF" : "6DoF")", "hand.raised", 0.295, 0.855, 0.68, 0.065, .label)
-            add("hand:tip", "25–60 cm away · palms to the camera · pinch to select", "lightbulb.fill", 0.295, 0.935, 0.68, 0.055, .label)
-        } else if page == "steamvr" {
-            let path = Self.network.currentPath
-            let wifi = path.status == .satisfied && path.usesInterfaceType(.wifi)
-            add("steam:wifi", wifi ? "Wi-Fi ready" : path.status == .satisfied ? "Use Wi-Fi" : "Offline", "wifi", 0.295, 0.17, 0.33, 0.22, .tile, on: wifi)
-            add("steam:ip", Self.wifiAddress().map { "iPhone \($0)" } ?? "No Wi-Fi address", "network", 0.645, 0.17, 0.33, 0.22, .tile, on: wifi)
-            add("steam:soon", "SteamVR Link · coming soon", "link", 0.295, 0.42, 0.68, 0.13, on: true)
-            add("steam:note", "Stream PC VR over Wi-Fi — Gorilla Tag included", "gamecontroller.fill", 0.295, 0.57, 0.68, 0.075, .label)
-            add("steam:now", "PC streaming is not in this build yet", "info.circle.fill", 0.295, 0.655, 0.68, 0.075, .label)
-            add("steam:settings", "Open iPhone Wi-Fi settings", "gearshape.fill", 0.295, 0.77, 0.33, 0.11)
-            add("page:home", "Back", "chevron.left", 0.645, 0.77, 0.33, 0.11)
+            add("page:settings", "Back", "chevron.left", 0.295, 0.85, 0.2, 0.1)
         } else {
-            add("page:games", "Game library", "play.fill", 0.295, 0.28, 0.68, 0.10, on: true)
-            add("page:hands", "Hands check", "hand.raised.fill", 0.295, 0.405, 0.33, 0.10)
-            add("page:calibrate", "Lens tuning", "scope", 0.645, 0.405, 0.33, 0.10)
-            add("page:steamvr", "SteamVR Link · soon", "link", 0.295, 0.53, 0.68, 0.10)
+            add("page:games", "Game library", "play.fill", 0.295, 0.3, 0.68, 0.11, on: true)
             for (i, kind) in recents.enumerated() {
-                add("recent:" + kind.rawValue, kind.title, kind.icon, 0.295 + CGFloat(i) * 0.23, 0.66, 0.22, 0.10)
+                add("recent:" + kind.rawValue, kind.title, kind.icon, 0.295 + CGFloat(i) * 0.23, 0.55, 0.22, 0.11)
             }
         }
         // Squeeze the page to the left, to leave room for the separate quick-settings island.
@@ -473,11 +404,8 @@ final class HomeMenu {
         } }
         if open.contains(.games) { add("quit", "Quit game", "xmark", 0.765, 0.85, 0.22, 0.11) }
         let minute = Int(Date().timeIntervalSince1970 / (started == nil ? 60 : 1))
-        let prefs = ["zeroxr.laser", "zeroxr.accent", "zeroxr.hideLens", "zeroxr.hideBattery", "zeroxr.noBreak"].map { String(UserDefaults.standard.integer(forKey: $0)) }.joined()
-        let lensKey = "\(UserDefaults.standard.double(forKey: "zeroxr.lensGap"))|\(UserDefaults.standard.double(forKey: "zeroxr.lensSize"))|\(UserDefaults.standard.object(forKey: "zeroxr.lensDistort") as? Double ?? 100)"
-        let handKey = page == "hands" ? "\(liveHands.left)|\(liveHands.right)|\(liveHands.pinch)|\(liveHands.count)|\(liveHands.hz)|\(liveHands.dof)|\(Settings.shared.showHandsLive)" : ""
-        let steamKey = page == "steamvr" ? "\(Self.wifiAddress() ?? "")|\(String(describing: Self.network.currentPath.status))|\(Self.network.currentPath.usesInterfaceType(.wifi))" : ""
-        panel.set(buttons: b, version: "zerohome|\(prefs)|\(notice ?? "")|\(torchOn)|\(page)|\(minute)|\(status)|\(lensKey)|\(handKey)|\(steamKey)|\(open.map(\.rawValue).joined())|\(recents.map(\.rawValue).joined())")
+        let prefs = ["zeroxr.laser", "zeroxr.accent", "zeroxr.hideLens", "zeroxr.hideBattery", "zeroxr.noBreak", "zeroxr.headset"].map { String(UserDefaults.standard.integer(forKey: $0)) }.joined()
+        panel.set(buttons: b, version: "zerohome|\(prefs)|\(notice ?? "")|\(torchOn)|\(page)|\(minute)|\(status)|\(UserDefaults.standard.double(forKey: "zeroxr.lensGap"))|\(UserDefaults.standard.double(forKey: "zeroxr.lensSize"))|\(open.map(\.rawValue).joined())|\(recents.map(\.rawValue).joined())")
     }
 
     func press(_ id: String) -> Bool {
@@ -485,34 +413,20 @@ final class HomeMenu {
         if id.hasPrefix("nav:"), let kind = WindowKind(rawValue: String(id.dropFirst(4))) { onLaunch?(kind); return true }
         if id.hasPrefix("dock:"), let kind = WindowKind(rawValue: String(id.dropFirst(5))) { onLaunch?(kind); return true }
         if id.hasPrefix("lens:") {
-            if id == "lens:reset" {
-                UserDefaults.standard.set(0, forKey: "zeroxr.lensGap")
-                UserDefaults.standard.set(0, forKey: "zeroxr.lensSize")
-                UserDefaults.standard.set(100, forKey: "zeroxr.lensDistort")
-                onLensChange?()
-                return false
-            }
-            let key: String, limit: Double, step: Double, floor: Double
-            if id.hasPrefix("lens:gap") { key = "zeroxr.lensGap"; limit = 10; step = 2; floor = -10 }
-            else if id.hasPrefix("lens:size") { key = "zeroxr.lensSize"; limit = 12; step = 4; floor = -12 }
-            else { key = "zeroxr.lensDistort"; limit = 200; step = 5; floor = 0 }
-            let current = key == "zeroxr.lensDistort" ? (UserDefaults.standard.object(forKey: key) as? Double ?? 100) : UserDefaults.standard.double(forKey: key)
-            UserDefaults.standard.set(min(limit, max(floor, current + (id.hasSuffix("+") ? step : -step))), forKey: key)
+            let key = id.hasPrefix("lens:gap") ? "zeroxr.lensGap" : "zeroxr.lensSize"
+            let limit = key == "zeroxr.lensGap" ? 10.0 : 12.0
+            let step = (id.hasSuffix("+") ? 1.0 : -1.0) * (key == "zeroxr.lensGap" ? 2 : 4)
+            UserDefaults.standard.set(min(limit, max(-limit, UserDefaults.standard.double(forKey: key) + step)), forKey: key)
             onLensChange?()
-            return false
-        }
-        if id == "set:showhands" { Settings.shared.showHandsLive.toggle(); return false }
-        if id == "handhz:-" { Settings.shared.handHzLive = max(5, Settings.shared.handHzLive - 5); return false }
-        if id == "handhz:+" { Settings.shared.handHzLive = min(60, Settings.shared.handHzLive + 5); return false }
-        if id == "hand:recentre" { onRecentre?(); return false }
-        if id == "steam:settings" || id == "steam:wifi" || id == "steam:ip" {
-            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             return false
         }
         if id.hasPrefix("set:") {
             let store = UserDefaults.standard
             switch id {
             case "set:break": store.set(!store.bool(forKey: "zeroxr.noBreak"), forKey: "zeroxr.noBreak")
+            case "set:headset0", "set:headset1", "set:headset2":
+                store.set(Int(String(id.suffix(1))) ?? 0, forKey: "zeroxr.headset")
+                onLensChange?()
             case "set:look": store.set(false, forKey: "zeroxr.laser")
             case "set:laser": store.set(true, forKey: "zeroxr.laser")
             case "set:lenswidget": store.set(!store.bool(forKey: "zeroxr.hideLens"), forKey: "zeroxr.hideLens")
@@ -568,7 +482,7 @@ final class HomeMenu {
     }
 
     func render() {
-        let title = page == "games" ? "Games" : page == "settings" ? "Settings" : page == "calibrate" ? "Calibration" : page == "hands" ? "Hands check" : page == "steamvr" ? "SteamVR Link" : page == "quick" ? "Controls" : page == "library" ? "App Library" : page == "worlds" ? "Worlds" : "Home"
+        let title = page == "games" ? "Games" : page == "settings" ? "Settings" : page == "calibrate" ? "Calibration" : page == "quick" ? "Controls" : page == "library" ? "App Library" : page == "worlds" ? "Worlds" : "Home"
         panel.render(ZeroHomeView(buttons: panel.buttons, hovered: panel.hovered, title: title, clock: Date()))
     }
 }
