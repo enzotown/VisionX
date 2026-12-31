@@ -368,22 +368,31 @@ final class HomeMenu {
             add("set:break", "Break reminder", "moon.zzz.fill", 0.295, 0.77, 0.33, 0.11, on: !store.bool(forKey: "zeroxr.noBreak"))
             add("nav:settings", "All settings", "gearshape.fill", 0.645, 0.77, 0.33, 0.11)
         } else if page == "calibrate" {
-            add("page:settings", "Back", "chevron.left", 0.295, 0.85, 0.2, 0.1)
+            let gap = UserDefaults.standard.double(forKey: "zeroxr.lensGap")
+            let size = UserDefaults.standard.double(forKey: "zeroxr.lensSize")
+            let curve = UserDefaults.standard.object(forKey: "zeroxr.lensDistort") as? Double ?? 100
+            add("lens:gap-", "Gap −", "minus", 0.292, 0.20, 0.33, 0.09)
+            add("lens:gap+", "Gap +", "plus", 0.642, 0.20, 0.33, 0.09)
+            add("lens:size-", "Size −", "minus", 0.292, 0.31, 0.33, 0.09)
+            add("lens:size+", "Size +", "plus", 0.642, 0.31, 0.33, 0.09)
+            add("lens:distort-", "Curve −", "minus", 0.292, 0.42, 0.33, 0.09)
+            add("lens:distort+", "Curve +", "plus", 0.642, 0.42, 0.33, 0.09)
+            add("lens:values", String(format: "Gap %+.0f mm · Size %+.0f° · Curve %.0f%%", gap, size, curve), "scope", 0.292, 0.53, 0.68, 0.07, .label)
+            add("lens:reset", "Reset lens", "arrow.counterclockwise", 0.292, 0.63, 0.33, 0.09)
+            add("open:settings", "Back", "chevron.left", 0.642, 0.63, 0.33, 0.09)
         } else {
-            add("page:games", "Game library", "play.fill", 0.292, 0.165, 0.68, 0.13, on: true)
-            let quick = [("nav:browser", "Browser", "safari.fill"), ("nav:media", "Video", "play.rectangle.fill"), ("nav:files", "Files", "folder.fill"), ("nav:music", "Music", "music.note"), ("nav:places", "Places", "mountain.2.fill")]
+            add("hero:games", "Game library", "play.fill", 0.292, 0.165, 0.68, 0.13, on: true)
+            let quick = [("quick:browser", "Browser", "safari.fill"), ("quick:media", "Video", "play.rectangle.fill"), ("quick:files", "Files", "folder.fill"), ("quick:music", "Music", "music.note"), ("quick:places", "Places", "mountain.2.fill")]
             for (i, app) in quick.enumerated() {
                 add(app.0, app.1, app.2, 0.292 + CGFloat(i) * 0.137, 0.32, 0.128, 0.155, .tile)
             }
-            add("page:hands", "Hands check", "hand.raised.fill", 0.292, 0.50, 0.22, 0.09)
-            add("page:calibrate", "Lens tuning", "scope", 0.522, 0.50, 0.22, 0.09)
-            add("page:steamvr", "SteamVR · soon", "link", 0.752, 0.50, 0.22, 0.09)
-            for (i, kind) in recents.enumerated() {
-                add("recent:" + kind.rawValue, kind.title, kind.icon, 0.292 + CGFloat(i) * 0.23, 0.615, 0.22, 0.09)
+            let worlds = [("mountain-lake-dawn", "Lake Dawn"), ("japanese-garden-autumn", "Garden"), ("treehouse-night", "Treehouse")]
+            for (i, w) in worlds.enumerated() {
+                add("world:" + w.0, w.1, nil, 0.292 + CGFloat(i) * 0.23, 0.50, 0.22, 0.20)
             }
-            add("page:library", "App library", "square.grid.2x2.fill", 0.292, 0.73, 0.33, 0.09)
-            add("page:worlds", "Worlds", "sun.max.fill", 0.642, 0.73, 0.33, 0.09)
-            add("page:settings", "Quick settings", "slider.horizontal.3", 0.292, 0.845, 0.68, 0.085)
+            add("open:library", "App library", "square.grid.2x2.fill", 0.292, 0.725, 0.33, 0.09)
+            add("open:worlds", "Worlds", "sun.max.fill", 0.642, 0.725, 0.33, 0.09)
+            add("open:settings", "Quick settings", "slider.horizontal.3", 0.292, 0.84, 0.68, 0.085)
         }
         // Squeeze the page to the left, to leave room for the separate quick-settings island.
         b = b.map { button -> ScenePanel.Button in
@@ -410,7 +419,7 @@ final class HomeMenu {
         }
         add("bright:down", "Dim", "sun.min.fill", 0.765, 0.44, 0.108, 0.15, .tile)
         add("bright:up", "Bright", "sun.max.fill", 0.877, 0.44, 0.108, 0.15, .tile)
-        if !UserDefaults.standard.bool(forKey: "zeroxr.hideLens") { for (i, l) in [("lens:gap-", "Gap −"), ("lens:gap+", "Gap +"), ("lens:size-", "Size −"), ("lens:size+", "Size +")].enumerated() {
+        if !UserDefaults.standard.bool(forKey: "zeroxr.hideLens") && page != "calibrate" { for (i, l) in [("lens:gap-", "Gap −"), ("lens:gap+", "Gap +"), ("lens:size-", "Size −"), ("lens:size+", "Size +")].enumerated() {
             add(l.0, l.1, nil, 0.765 + CGFloat(i % 2) * 0.112, 0.62 + CGFloat(i / 2) * 0.105, 0.108, 0.095)
         } }
         if open.contains(.games) { add("quit", "Quit game", "xmark", 0.765, 0.85, 0.22, 0.11) }
@@ -456,6 +465,7 @@ final class HomeMenu {
             return false
         }
         if id.hasPrefix("page:") { page = String(id.dropFirst(5)); return false }
+        if id.hasPrefix("open:") { page = String(id.dropFirst(5)); return false }
         if id.hasPrefix("world:") { onWorld?(String(id.dropFirst(6))); return false }
         if id.hasPrefix("recent:"), let kind = WindowKind(rawValue: String(id.dropFirst(7))) { onLaunch?(kind); return true }
         if id == "hero:games" { onLaunch?(.games); return true }
@@ -479,7 +489,7 @@ final class HomeMenu {
             ]
             if let url = urls[app] { onOpenWebApp?(url); return true }
         }
-        if id == "quick:settings" || id.hasPrefix("quick:") { onLaunch?(.settings); return true }
+        if id.hasPrefix("quick:"), let kind = WindowKind(rawValue: String(id.dropFirst(6))) { onLaunch?(kind); return true }
         if id == "lock" { onLock?(); return true }
         if id == "record" { onRecord?(); return false }
         if id == "notice:ok" { notice = nil; return false }
