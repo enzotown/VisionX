@@ -381,18 +381,12 @@ final class HomeMenu {
             add("lens:reset", "Reset lens", "arrow.counterclockwise", 0.292, 0.63, 0.33, 0.09)
             add("open:settings", "Back", "chevron.left", 0.642, 0.63, 0.33, 0.09)
         } else {
-            let worlds = [("mountain-lake-dawn", "Lake Dawn"), ("japanese-garden-autumn", "Garden"), ("treehouse-night", "Treehouse"),
-                          ("space-station", "Space Station"), ("zero-lounge", "Zero Lounge"), ("beach-bungalows-sunset", "Sunset Beach")]
-            for (i, w) in worlds.enumerated() {
-                add("world:" + w.0, w.1, nil, 0.292 + CGFloat(i % 3) * 0.23, 0.165 + CGFloat(i / 3) * 0.245, 0.22, 0.215)
+            let apps = [("quick:games", "Games", "icon3d-trophy"), ("quick:browser", "Browser", "icon3d-sphere"), ("quick:media", "Video", "icon3d-video-cam"), ("quick:files", "Files", "icon3d-picture"),
+                        ("quick:music", "Music", "icon3d-music"), ("quick:places", "Places", "icon3d-map-pin"), ("quick:settings", "Settings", "icon3d-tools"),
+                        ("page:calibrate", "Lens", "icon3d-zoom"), ("open:library", "Library", "icon3d-bookmark"), ("open:worlds", "Environments", "icon3d-star")]
+            for (i, app) in apps.enumerated() {
+                add(app.0, app.1, app.2, 0.292 + CGFloat(i % 4) * 0.172, 0.165 + CGFloat(i / 4) * 0.22, 0.16, 0.195, .tile)
             }
-            let quick = [("quick:browser", "Browser", "icon3d-sphere"), ("quick:media", "Video", "icon3d-video-cam"), ("quick:files", "Files", "icon3d-picture"), ("quick:music", "Music", "icon3d-music"), ("quick:places", "Places", "icon3d-map-pin")]
-            for (i, app) in quick.enumerated() {
-                add(app.0, app.1, app.2, 0.292 + CGFloat(i) * 0.137, 0.665, 0.128, 0.14, .tile)
-            }
-            add("open:library", "Library", "icon3d-bookmark", 0.292, 0.84, 0.22, 0.085)
-            add("open:worlds", "Worlds", "icon3d-rocket", 0.522, 0.84, 0.22, 0.085)
-            add("open:settings", "Settings", "icon3d-tools", 0.752, 0.84, 0.22, 0.085)
         }
         // Squeeze the page to the left, to leave room for the separate quick-settings island.
         b = b.map { button -> ScenePanel.Button in

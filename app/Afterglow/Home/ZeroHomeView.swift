@@ -67,7 +67,8 @@ struct ZeroHomeView: View {
             UnevenRoundedRectangle(topLeadingRadius: 36, bottomLeadingRadius: 36, bottomTrailingRadius: 0, topTrailingRadius: 0, style: .continuous)
                 .fill(rail).frame(width: 412, height: 860).position(x: 24 + 206, y: 450)
             Rectangle().fill(stroke).frame(width: 1, height: 860).position(x: 436, y: 450)
-            window(x: 1200, y: 20, w: 376, h: 860)
+            // Clock + quick controls: a separate compact island floating beside Home, not part of it.
+            window(x: 1216, y: 36, w: 360, h: 772)
         }
         .frame(width: 1600, height: 900, alignment: .topLeading)
     }
