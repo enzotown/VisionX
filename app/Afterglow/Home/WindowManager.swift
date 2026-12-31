@@ -319,12 +319,13 @@ final class HomeMenu {
             b.append(.init(id: id, rect: CGRect(x: x, y: y, width: w, height: h), label: label, icon: icon, style: style, accent: on))
         }
         let status = self.status
+        let activePage = page == "hands" || page == "calibrate" ? "home" : page
         let nav = [("page:home", "Home", "house.fill"), ("page:library", "Library", "square.grid.2x2.fill"), ("page:games", "Games", "gamecontroller.fill"),
                    ("page:worlds", "Worlds", "sun.max.fill"), ("nav:media", "Video", "play.rectangle.fill"), ("nav:files", "Files", "folder.fill"),
                    ("nav:browser", "Browser", "safari.fill"), ("nav:music", "Music", "music.note"), ("store:status", "Store soon", "bag.fill"),
                    ("page:settings", "Settings", "slider.horizontal.3")]
         for (i, n) in nav.enumerated() {
-            add(n.0, n.1, n.2, 0.015, 0.27 + CGFloat(i) * 0.065, 0.245, 0.061, on: n.0 == "page:" + page)
+            add(n.0, n.1, n.2, 0.025, 0.205 + CGFloat(i) * 0.066, 0.24, 0.056, on: n.0 == "page:" + activePage)
         }
         let recents = (UserDefaults.standard.stringArray(forKey: Self.recentKey) ?? []).compactMap { WindowKind(rawValue: $0) }
         if page == "library" {
@@ -369,10 +370,20 @@ final class HomeMenu {
         } else if page == "calibrate" {
             add("page:settings", "Back", "chevron.left", 0.295, 0.85, 0.2, 0.1)
         } else {
-            add("page:games", "Game library", "play.fill", 0.295, 0.3, 0.68, 0.11, on: true)
-            for (i, kind) in recents.enumerated() {
-                add("recent:" + kind.rawValue, kind.title, kind.icon, 0.295 + CGFloat(i) * 0.23, 0.55, 0.22, 0.11)
+            add("page:games", "Game library", "play.fill", 0.292, 0.165, 0.68, 0.13, on: true)
+            let quick = [("nav:browser", "Browser", "safari.fill"), ("nav:media", "Video", "play.rectangle.fill"), ("nav:files", "Files", "folder.fill"), ("nav:music", "Music", "music.note"), ("nav:places", "Places", "mountain.2.fill")]
+            for (i, app) in quick.enumerated() {
+                add(app.0, app.1, app.2, 0.292 + CGFloat(i) * 0.137, 0.32, 0.128, 0.155, .tile)
             }
+            add("page:hands", "Hands check", "hand.raised.fill", 0.292, 0.50, 0.22, 0.09)
+            add("page:calibrate", "Lens tuning", "scope", 0.522, 0.50, 0.22, 0.09)
+            add("page:steamvr", "SteamVR · soon", "link", 0.752, 0.50, 0.22, 0.09)
+            for (i, kind) in recents.enumerated() {
+                add("recent:" + kind.rawValue, kind.title, kind.icon, 0.292 + CGFloat(i) * 0.23, 0.615, 0.22, 0.09)
+            }
+            add("page:library", "App library", "square.grid.2x2.fill", 0.292, 0.73, 0.33, 0.09)
+            add("page:worlds", "Worlds", "sun.max.fill", 0.642, 0.73, 0.33, 0.09)
+            add("page:settings", "Quick settings", "slider.horizontal.3", 0.292, 0.845, 0.68, 0.085)
         }
         // Squeeze the page to the left, to leave room for the separate quick-settings island.
         b = b.map { button -> ScenePanel.Button in
@@ -413,10 +424,19 @@ final class HomeMenu {
         if id.hasPrefix("nav:"), let kind = WindowKind(rawValue: String(id.dropFirst(4))) { onLaunch?(kind); return true }
         if id.hasPrefix("dock:"), let kind = WindowKind(rawValue: String(id.dropFirst(5))) { onLaunch?(kind); return true }
         if id.hasPrefix("lens:") {
-            let key = id.hasPrefix("lens:gap") ? "zeroxr.lensGap" : "zeroxr.lensSize"
-            let limit = key == "zeroxr.lensGap" ? 10.0 : 12.0
-            let step = (id.hasSuffix("+") ? 1.0 : -1.0) * (key == "zeroxr.lensGap" ? 2 : 4)
-            UserDefaults.standard.set(min(limit, max(-limit, UserDefaults.standard.double(forKey: key) + step)), forKey: key)
+            if id == "lens:reset" {
+                UserDefaults.standard.set(0, forKey: "zeroxr.lensGap")
+                UserDefaults.standard.set(0, forKey: "zeroxr.lensSize")
+                UserDefaults.standard.set(100, forKey: "zeroxr.lensDistort")
+                onLensChange?()
+                return false
+            }
+            let key: String, limit: Double, step: Double, floor: Double
+            if id.hasPrefix("lens:gap") { key = "zeroxr.lensGap"; limit = 10; step = 2; floor = -10 }
+            else if id.hasPrefix("lens:size") { key = "zeroxr.lensSize"; limit = 22; step = 4; floor = -30 }
+            else { key = "zeroxr.lensDistort"; limit = 200; step = 5; floor = 0 }
+            let current = key == "zeroxr.lensDistort" ? (UserDefaults.standard.object(forKey: key) as? Double ?? 100) : UserDefaults.standard.double(forKey: key)
+            UserDefaults.standard.set(min(limit, max(floor, current + (id.hasSuffix("+") ? step : -step))), forKey: key)
             onLensChange?()
             return false
         }

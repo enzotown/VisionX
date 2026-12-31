@@ -170,18 +170,27 @@ struct ButtonsView: View {
                     .padding(.leading, 48).padding(.top, 28)
             }
             if dock {
-                Capsule().fill(PanelStyle.glassTop).frame(width: size.width, height: size.height * 0.7)
-                    .position(x: size.width / 2, y: size.height * 0.37)
-                Capsule().fill(Color.white.opacity(0.9)).frame(width: size.width * 0.18, height: 16)
-                    .position(x: size.width / 2, y: size.height * 0.88)
+                ZStack {
+                    Capsule().fill(LinearGradient(colors: [Color(red: 0.16, green: 0.18, blue: 0.25).opacity(0.92), Color(red: 0.05, green: 0.06, blue: 0.10).opacity(0.96)], startPoint: .top, endPoint: .bottom))
+                    Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.45), .white.opacity(0.10)], startPoint: .top, endPoint: .bottom), lineWidth: 2)
+                }
+                .frame(width: size.width * 0.985, height: size.height * 0.62)
+                .shadow(color: .black.opacity(0.55), radius: 28, y: 12)
+                .position(x: size.width / 2, y: size.height * 0.40)
+                Capsule().fill(Color.white.opacity(0.85)).frame(width: size.width * 0.15, height: 12)
+                    .position(x: size.width / 2, y: size.height * 0.87)
                 ForEach(buttons, id: \.id) { button in
                     let lit = hovered == button.id
                     let w = button.rect.width * size.width, h = button.rect.height * size.height
-                    ZeroIcon(name: button.icon ?? "circle.fill", size: h * 0.42)
-                        .foregroundStyle(Color.white)
-                        .frame(width: w * 0.94, height: h)
-                        .background(button.accent ? Color(red: 0.16, green: 0.45, blue: 0.9) : Color.white.opacity(lit ? 0.22 : 0),
-                                    in: RoundedRectangle(cornerRadius: h * 0.35, style: .continuous))
+                    let d = min(w * 0.80, h * 0.78)
+                    let shape = RoundedRectangle(cornerRadius: d * 0.32, style: .continuous)
+                    shape
+                        .fill(button.accent ? AnyShapeStyle(LinearGradient(colors: [Color(red: 0.24, green: 0.58, blue: 1.0), Color(red: 0.10, green: 0.38, blue: 0.92)], startPoint: .topLeading, endPoint: .bottomTrailing)) : AnyShapeStyle(Color.white.opacity(lit ? 0.22 : 0.07)))
+                        .overlay(shape.strokeBorder(button.accent ? Color.white.opacity(0.55) : Color.white.opacity(lit ? 0.55 : 0.14), lineWidth: lit ? 3 : 1.5))
+                        .overlay(ZeroIcon(name: button.icon ?? "circle.fill", size: d * 0.46).foregroundStyle(.white))
+                        .frame(width: d, height: d)
+                        .scaleEffect(lit ? 1.10 : 1)
+                        .shadow(color: button.accent ? Color(red: 0.16, green: 0.50, blue: 1.0).opacity(0.65) : .black.opacity(0.35), radius: lit ? 24 : 12, y: 5)
                         .position(x: button.rect.midX * size.width, y: button.rect.midY * size.height)
                 }
             }

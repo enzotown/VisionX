@@ -1511,7 +1511,9 @@ final class Renderer {
             let bytes = overlay.vertices.count * MemoryLayout<OverlayVertex>.stride
             if overlayBuffers.count < 3 {
                 while overlayBuffers.count < 3 {
-                    overlayBuffers.append(device.makeBuffer(length: 1 << 20, options: .storageModeShared)!)
+                    // 4 MB: two hands alone are ~23k overlay vertices (~1.1 MB); 1 MB silently
+                    // dropped the overlay, so hands vanished while pinches still worked.
+                    overlayBuffers.append(device.makeBuffer(length: 4 << 20, options: .storageModeShared)!)
                 }
             }
             overlayBufferIndex = (overlayBufferIndex + 1) % overlayBuffers.count
@@ -1519,6 +1521,10 @@ final class Renderer {
             if bytes <= buffer.length {
                 overlay.vertices.withUnsafeBytes { buffer.contents().copyMemory(from: $0.baseAddress!, byteCount: bytes) }
                 overlayBuffer = buffer
+            } else if let bigger = device.makeBuffer(length: bytes, options: .storageModeShared) {
+                overlay.vertices.withUnsafeBytes { bigger.contents().copyMemory(from: $0.baseAddress!, byteCount: bytes) }
+                overlayBuffers[overlayBufferIndex] = bigger
+                overlayBuffer = bigger
             }
         }
 

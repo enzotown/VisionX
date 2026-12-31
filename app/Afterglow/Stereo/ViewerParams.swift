@@ -30,6 +30,15 @@ struct ViewerParams: Sendable {
         verticalAlignment: .bottom, trayToLensDistance: 0.035,
         distortionCoefficients: [0.3358, 0.5535])
 
+    /// Samsung / Oculus Gear VR: bigger lenses with a wider view and a flatter curve than the
+    /// Cardboard, so the eye image fills the large Gear VR lenses.
+    static let gearVR = ViewerParams(
+        vendor: "Samsung/Oculus", model: "Gear VR",
+        screenToLensDistance: 0.039, interLensDistance: 0.0635,
+        leftEyeFieldOfViewAngles: [68, 68, 68, 68],
+        verticalAlignment: .center, trayToLensDistance: 0.035,
+        distortionCoefficients: [0.242, 0.010])
+
     /// The printed viewers: Cardboard v2's lenses and spacing, centred on the screen rather
     /// than above a bottom tray. The same numbers as the Unity app's `AfterglowViewer`.
     static let afterglowViewer = ViewerParams(
@@ -41,26 +50,26 @@ struct ViewerParams: Sendable {
 }
 
 extension ViewerParams {
-    /// The headset picked on the start screen or in Settings, with the Gap and Size fine-tuning.
+    /// The headset picked on the start screen or in Settings, with Gap, Size and Curve fine-tuning.
     static func chosen() -> ViewerParams {
         let store = UserDefaults.standard
         var viewer: ViewerParams
         switch store.integer(forKey: "zeroxr.headset") {
         case 1:
-            // Gear VR: an estimate from owners' own measurements, not an official Samsung profile.
-            viewer = .afterglowViewer
-            viewer.screenToLensDistance = 0.040
-            viewer.interLensDistance = 0.062
-            viewer.distortionCoefficients = [0.21, 0.21]
+            // Gear VR: large lenses, 63.5 mm spacing, wide flat view.
+            viewer = .gearVR
         case 2:
             viewer = .afterglowViewer
         default:
-            // Cardboard with round lenses: Google's Cardboard v2 profile.
             viewer = .cardboardV2
         }
         viewer.interLensDistance += Float(store.double(forKey: "zeroxr.lensGap") / 1000)
-        let angle = Float(47 + store.double(forKey: "zeroxr.lensSize"))
+        let base = viewer.leftEyeFieldOfViewAngles.first ?? 47
+        let angle = Float(min(90, max(30, Double(base) + store.double(forKey: "zeroxr.lensSize"))))
         viewer.leftEyeFieldOfViewAngles = [angle, angle, angle, angle]
+        let stored = store.object(forKey: "zeroxr.lensDistort") as? Double ?? 100
+        let strength = Float(min(200, max(0, stored)) / 100)
+        viewer.distortionCoefficients = viewer.distortionCoefficients.map { $0 * strength }
         return viewer
     }
 }
