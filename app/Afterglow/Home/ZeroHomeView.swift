@@ -228,15 +228,16 @@ struct ZeroHomeView: View {
         let lit = hovered == button.id
         let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
         if button.rect.minX < 0.27 {
-            HStack(spacing: 14) {
-                ZeroIcon(name: button.icon ?? "circle.fill", size: 22).foregroundStyle(.white)
-                    .frame(width: 34, height: 34)
-                Text(button.label).font(.system(size: 21, weight: button.accent ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.65)
-                Spacer(minLength: 0)
+            // Navigator-style rail: icon only, no text. Active item is a blue rounded square.
+            ZStack {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(button.accent ? accent : (lit ? cardHover : Color.clear))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(button.accent ? Color.white.opacity(0.25) : (lit ? stroke : .clear), lineWidth: 1))
+                    .frame(width: 52, height: 52)
+                    .shadow(color: button.accent ? accent.opacity(0.5) : .clear, radius: 14, y: 4)
+                ZeroIcon(name: button.icon ?? "circle.fill", size: 26).foregroundStyle(.white)
             }
-            .padding(.horizontal, 14)
             .frame(width: r.width, height: r.height)
-            .background(button.accent ? accent : (lit ? cardHover : Color.clear), in: shape)
         } else if button.rect.minX > 0.75 {
             HStack(spacing: 8) {
                 if let icon = button.icon { ZeroIcon(name: icon, size: min(20, r.height * 0.28)) }
