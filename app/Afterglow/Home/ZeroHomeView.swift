@@ -28,11 +28,12 @@ struct ZeroHomeView: View {
 
     private var accent: Color { Self.accents[min(3, max(0, UserDefaults.standard.integer(forKey: "zeroxr.accent")))] }
 
-    private let surface = Color(red: 0.075, green: 0.090, blue: 0.122)
-    private let card = Color(red: 0.105, green: 0.125, blue: 0.165)
-    private let cardHover = Color(red: 0.145, green: 0.172, blue: 0.225)
-    private let rail = Color(red: 0.055, green: 0.066, blue: 0.090)
-    private let stroke = Color.white.opacity(0.09)
+    private let glassTop = Color(red: 0.16, green: 0.20, blue: 0.30).opacity(0.92)
+    private let glassBottom = Color(red: 0.05, green: 0.07, blue: 0.13).opacity(0.94)
+    private let card = Color.white.opacity(0.08)
+    private let cardHover = Color.white.opacity(0.15)
+    private let rail = Color.black.opacity(0.28)
+    private let stroke = Color.white.opacity(0.16)
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -62,6 +63,8 @@ struct ZeroHomeView: View {
             Color(red: 0.024, green: 0.031, blue: 0.043)
             LinearGradient(colors: [Color(red: 0.055, green: 0.075, blue: 0.115), Color(red: 0.024, green: 0.031, blue: 0.043)],
                            startPoint: .topLeading, endPoint: .bottom)
+            RadialGradient(colors: [accent.opacity(0.22), .clear], center: .center, startRadius: 10, endRadius: 560)
+                .frame(width: 1100, height: 780).position(x: 760, y: 160)
             window(x: 24, y: 20, w: 1152, h: 860)
             // Left rail, solid and slightly darker, with a hairline separator.
             UnevenRoundedRectangle(topLeadingRadius: 36, bottomLeadingRadius: 36, bottomTrailingRadius: 0, topTrailingRadius: 0, style: .continuous)
@@ -74,12 +77,15 @@ struct ZeroHomeView: View {
     }
 
     private func window(x: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: 36, style: .continuous)
-            .fill(surface)
-            .overlay(RoundedRectangle(cornerRadius: 36, style: .continuous).strokeBorder(stroke, lineWidth: 1.5))
-            .frame(width: w, height: h)
-            .shadow(color: .black.opacity(0.45), radius: 26, y: 12)
-            .position(x: x + w / 2, y: y + h / 2)
+        let shape = RoundedRectangle(cornerRadius: 36, style: .continuous)
+        return ZStack {
+            shape.fill(LinearGradient(colors: [glassTop, glassBottom], startPoint: .topLeading, endPoint: .bottomTrailing))
+            shape.fill(LinearGradient(colors: [.white.opacity(0.12), .clear, .white.opacity(0.04)], startPoint: .top, endPoint: .bottom))
+            shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.45), .white.opacity(0.06), .white.opacity(0.20)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.5)
+        }
+        .frame(width: w, height: h)
+        .shadow(color: .black.opacity(0.55), radius: 30, y: 16)
+        .position(x: x + w / 2, y: y + h / 2)
     }
 
     private var chrome: some View {
