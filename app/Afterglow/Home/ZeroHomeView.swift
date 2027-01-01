@@ -145,12 +145,7 @@ struct ZeroHomeView: View {
         let lit = hovered == button.id
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         return ZStack(alignment: .leading) {
-            if let image = Self.world("beach-bungalows-sunset") {
-                Image(uiImage: image).resizable().aspectRatio(contentMode: .fill).frame(width: r.width, height: r.height).clipped()
-            } else {
-                LinearGradient(colors: [Color(red: 0.12, green: 0.20, blue: 0.34), Color(red: 0.07, green: 0.10, blue: 0.18)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            }
-            LinearGradient(colors: [.black.opacity(0.72), .black.opacity(0.22), .clear], startPoint: .leading, endPoint: .trailing)
+            RoundedRectangle(cornerRadius: 20, style: .continuous).fill(card)
             HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(button.label).font(.system(size: 38, weight: .bold))
