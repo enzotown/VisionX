@@ -381,12 +381,15 @@ final class HomeMenu {
             add("lens:reset", "Reset lens", "arrow.counterclockwise", 0.292, 0.63, 0.33, 0.09)
             add("open:settings", "Back", "chevron.left", 0.642, 0.63, 0.33, 0.09)
         } else {
+            add("hero:games", "Game library", "play.fill", 0.292, 0.155, 0.68, 0.115, on: true)
             let apps = [("quick:games", "Games", "icon3d-trophy"), ("quick:browser", "Browser", "icon3d-sphere"), ("quick:media", "Video", "icon3d-video-cam"), ("quick:files", "Files", "icon3d-picture"),
-                        ("quick:music", "Music", "icon3d-music"), ("quick:places", "Places", "icon3d-map-pin"), ("quick:settings", "Settings", "icon3d-tools"),
-                        ("page:calibrate", "Lens", "icon3d-zoom"), ("open:library", "Library", "icon3d-bookmark"), ("open:worlds", "Environments", "icon3d-star")]
+                        ("quick:music", "Music", "icon3d-music"), ("quick:places", "Places", "icon3d-map-pin"), ("page:calibrate", "Lens", "icon3d-zoom"), ("quick:settings", "Settings", "icon3d-tools")]
             for (i, app) in apps.enumerated() {
-                add(app.0, app.1, app.2, 0.292 + CGFloat(i % 4) * 0.172, 0.165 + CGFloat(i / 4) * 0.22, 0.16, 0.195, .tile)
+                add(app.0, app.1, app.2, 0.292 + CGFloat(i % 4) * 0.172, 0.30 + CGFloat(i / 4) * 0.225, 0.16, 0.21, .tile)
             }
+            add("open:library", "Library", "icon3d-bookmark", 0.292, 0.785, 0.22, 0.09)
+            add("open:worlds", "Environments", "icon3d-star", 0.522, 0.785, 0.22, 0.09)
+            add("open:settings", "Quick settings", "icon3d-tools", 0.752, 0.785, 0.22, 0.09)
         }
         // Squeeze the page to the left, to leave room for the separate quick-settings island.
         b = b.map { button -> ScenePanel.Button in
