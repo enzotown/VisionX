@@ -206,17 +206,17 @@ struct ZeroHomeView: View {
             .frame(width: r.width, height: r.height)
         } else {
             let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
-            let badge = min(r.height * 0.44, r.width * 0.52)
-            VStack(spacing: 12) {
+            let badge = min(r.height * 0.52, r.width * 0.62)
+            VStack(spacing: 8) {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(LinearGradient(colors: [.white.opacity(0.16), .white.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                    .overlay(Group { if let icon = button.icon, icon.hasPrefix("icon3d-") { Image(icon).resizable().scaledToFit().frame(width: badge * 0.78, height: badge * 0.78) } else { ZeroIcon(name: button.icon ?? "square.grid.2x2.fill", size: badge * 0.5).foregroundStyle(.white) } })
+                    .overlay(Group { if let icon = button.icon, icon.hasPrefix("icon3d-") { Image(icon).resizable().scaledToFit().frame(width: badge * 0.86, height: badge * 0.86) } else { ZeroIcon(name: button.icon ?? "square.grid.2x2.fill", size: badge * 0.5).foregroundStyle(.white) } })
                     .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(lit ? accent : Color.white.opacity(0.14), lineWidth: lit ? 3 : 1.5))
                     .frame(width: badge, height: badge)
                     .shadow(color: lit ? accent.opacity(0.45) : .black.opacity(0.3), radius: lit ? 18 : 8, y: 5)
                     .scaleEffect(lit ? 1.05 : 1)
-                Text(button.label).font(.system(size: max(20, min(25, r.height * 0.135)), weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
-                    .foregroundStyle(.white.opacity(lit ? 1 : 0.88))
+                Text(button.label).font(.system(size: max(16, min(20, r.height * 0.10)), weight: .medium)).lineLimit(1).minimumScaleFactor(0.6)
+                    .foregroundStyle(.white.opacity(lit ? 1 : 0.72))
             }
             .frame(width: r.width, height: r.height)
             .background(lit ? cardHover : card, in: shape)
@@ -231,7 +231,7 @@ struct ZeroHomeView: View {
             HStack(spacing: 14) {
                 ZeroIcon(name: button.icon ?? "circle.fill", size: 22).foregroundStyle(.white)
                     .frame(width: 34, height: 34)
-                Text(button.label).font(.system(size: 24, weight: button.accent ? .semibold : .medium)).lineLimit(1).minimumScaleFactor(0.65)
+                Text(button.label).font(.system(size: 21, weight: button.accent ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.65)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 14)
