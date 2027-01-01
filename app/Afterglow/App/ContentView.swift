@@ -48,7 +48,7 @@ struct ContentView: View {
 private struct WelcomeScreen: View {
     let onGetStarted: () -> Void
     @State private var written = false
-    @AppStorage("zeroxr.headset") private var headset = 0
+    @AppStorage("zeroxr.headset") private var headset = 1
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

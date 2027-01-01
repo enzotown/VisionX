@@ -54,7 +54,9 @@ extension ViewerParams {
     static func chosen() -> ViewerParams {
         let store = UserDefaults.standard
         var viewer: ViewerParams
-        switch store.integer(forKey: "zeroxr.headset") {
+        // Unset means Gear VR: the large-lens fit is the default; Cardboard/Original stay selectable.
+        let choice = store.object(forKey: "zeroxr.headset") == nil ? 1 : store.integer(forKey: "zeroxr.headset")
+        switch choice {
         case 1:
             // Gear VR: large lenses, 63.5 mm spacing, wide flat view.
             viewer = .gearVR
